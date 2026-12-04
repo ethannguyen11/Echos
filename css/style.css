@@ -247,6 +247,34 @@ button { font-family: inherit; }
 #banc-trace-scores, #banc-trace-historique { line-height: 1.5; }
 .trace-meilleur { color: #d4a02a; font-weight: 600; }
 
+/* Les reglages du banc (glyphe vise, delai de fin) : une ligne
+   chacun, assez haute pour le doigt (44 px). */
+.trace-reglage { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.trace-reglage span { flex: none; min-width: 9em; color: #eee; }
+.trace-reglage select { flex: 1; min-width: 0; min-height: 44px; font-size: 14px; }
+.trace-reglage input[type="range"] { flex: 1; min-width: 0; min-height: 44px; margin: 0; }
+
+/* Le resume : par-dessus le banc, en entier sur une capture (390 px
+   de large, pas de defilement horizontal). */
+#banc-trace-resume { display: none; }
+#banc-trace-resume.actif {
+  display: flex; flex-direction: column; gap: 10px;
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  padding: 50px 12px 24px;
+  background: #0d0812;
+  overflow-y: auto; overflow-x: hidden;
+}
+.trace-tableau { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; color: #eee; }
+.trace-tableau th, .trace-tableau td { padding: 4px 2px; text-align: center; border-bottom: 1px solid #2a2033; }
+.trace-tableau th { color: #9a90a8; font-weight: 600; }
+.trace-tableau td:first-child { text-align: left; }
+.trace-confusion td, .trace-confusion th { font-size: 12px; }
+.trace-confusion td:first-child { text-align: center; }
+.trace-diagonale { color: #d4a02a; font-weight: 600; }
+.trace-confusion-titre { color: #9a90a8; margin-top: 6px; }
+.trace-resume-vide { color: #eee; font-size: 14px; text-align: center; margin: 24px 0; }
+#banc-trace .banc-3d-ligne button { min-height: 44px; }
+
 .banc-3d-ligne { display: flex; flex-wrap: wrap; gap: 6px; }
 .banc-3d-ligne button { flex: 1; min-width: 30%; padding: 10px 6px; font-size: 12px; }
 

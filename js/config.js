@@ -1295,11 +1295,19 @@ var TRACE_TAILLE_MIN    = 40;
 var TRACE_SEUIL_RECONNU = 0.35;
 
 /* Le banc. Un trace est termine quand le doigt reste leve
-   TRACE_DELAI_FIN millisecondes : la croix se fait en deux traits.
+   TRACE_FIN_DELAI_MS millisecondes : la croix se fait en deux traits.
+   Le curseur du banc le regle entre TRACE_FIN_DELAI_MIN et
+   TRACE_FIN_DELAI_MAX, par pas de TRACE_FIN_DELAI_PAS (en memoire
+   seulement : au rechargement, on repart de TRACE_FIN_DELAI_MS).
    L'historique (en memoire seulement, jamais sauve) garde les
-   TRACE_HISTORIQUE_MAX derniers traces. */
-var TRACE_DELAI_FIN       = 700;
+   TRACE_HISTORIQUE_MAX derniers traces. Les statistiques par glyphe
+   vise gardent les TRACE_STATS_MAX derniers essais vises. */
+var TRACE_FIN_DELAI_MS    = 700;
+var TRACE_FIN_DELAI_MIN   = 300;
+var TRACE_FIN_DELAI_MAX   = 1200;
+var TRACE_FIN_DELAI_PAS   = 50;
 var TRACE_HISTORIQUE_MAX  = 20;
+var TRACE_STATS_MAX       = 1000;
 var TRACE_EPAISSEUR       = 6;      // pixels CSS du trait dessine
 
 /* LA BIBLIOTHEQUE DES GLYPHES.

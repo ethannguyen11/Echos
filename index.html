@@ -111,14 +111,34 @@
 <div id="banc-trace">
   <div id="banc-trace-titre" class="mt-titre"></div>
   <div id="banc-trace-consigne"></div>
+  <label class="trace-reglage"><span id="banc-trace-vise-texte"></span>
+    <select id="banc-trace-vise"></select>
+  </label>
+  <label class="trace-reglage"><span id="banc-trace-delai-texte"></span>
+    <input type="range" id="banc-trace-delai">
+  </label>
   <canvas id="banc-trace-cadre"></canvas>
   <div id="banc-trace-resultat"></div>
   <div id="banc-trace-scores"></div>
   <div class="banc-3d-ligne">
+    <button id="btn-trace-valider"></button>
     <button id="btn-trace-effacer"></button>
+  </div>
+  <div class="banc-3d-ligne">
+    <button id="btn-trace-resume"></button>
     <button id="btn-trace-fermer"></button>
   </div>
   <div id="banc-trace-historique"></div>
+  <!-- Le resume des essais vises : par-dessus le banc, pour tenir
+       sur une seule capture d'ecran. En memoire seulement. -->
+  <div id="banc-trace-resume">
+    <div id="banc-trace-resume-titre" class="mt-titre"></div>
+    <div id="banc-trace-resume-corps"></div>
+    <div class="banc-3d-ligne">
+      <button id="btn-trace-reinit"></button>
+      <button id="btn-trace-retour"></button>
+    </div>
+  </div>
 </div>
 
 <div id="hud">

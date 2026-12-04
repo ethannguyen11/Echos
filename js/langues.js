@@ -254,7 +254,22 @@ var TEXTES = {
     "trace.inconnu":         "Signe non reconnu · meilleur : {nom} {score} %",
     "trace.tropCourt":       "Tracé trop court : dessine plus grand.",
     "trace.historique":      "{nombre} derniers tracés · {inconnus} non reconnu(s)",
-    "trace.moyenne":         "{nom} : {nombre} × · moyenne {score} %"
+    "trace.moyenne":         "{nom} : {nombre} × · moyenne {score} %",
+    "trace.vise":            "Glyphe visé",
+    "trace.viseLibre":       "Libre (sans stats)",
+    "trace.delai":           "Fin du tracé : {ms} ms",
+    "trace.valider":         "Valider",
+    "trace.resume":          "Résumé",
+    "trace.resumeTitre":     "Résumé · {nombre} essai(s) visé(s)",
+    "trace.resumeVide":      "Aucun essai visé pour l'instant. Choisis un glyphe visé, puis trace.",
+    "trace.colVise":         "Visé",
+    "trace.colEssais":       "Essais",
+    "trace.colTaux":         "Réussite",
+    "trace.colMoyenne":      "Moy.",
+    "trace.colMin":          "Min",
+    "trace.confusion":       "Confusions : visé en ligne, reconnu en colonne",
+    "trace.reinitStats":     "Réinitialiser les stats",
+    "trace.retour":          "Retour"
   },
 
 
@@ -378,7 +393,22 @@ var TEXTES = {
     "trace.inconnu":         "Sign not recognised · best: {nom} {score} %",
     "trace.tropCourt":       "Too short: draw bigger.",
     "trace.historique":      "Last {nombre} drawings · {inconnus} not recognised",
-    "trace.moyenne":         "{nom}: {nombre} × · average {score} %"
+    "trace.moyenne":         "{nom}: {nombre} × · average {score} %",
+    "trace.vise":            "Target glyph",
+    "trace.viseLibre":       "Free (no stats)",
+    "trace.delai":           "End of drawing: {ms} ms",
+    "trace.valider":         "Done",
+    "trace.resume":          "Summary",
+    "trace.resumeTitre":     "Summary · {nombre} targeted attempt(s)",
+    "trace.resumeVide":      "No targeted attempt yet. Pick a target glyph, then draw.",
+    "trace.colVise":         "Target",
+    "trace.colEssais":       "Tries",
+    "trace.colTaux":         "Success",
+    "trace.colMoyenne":      "Avg",
+    "trace.colMin":          "Min",
+    "trace.confusion":       "Confusions: target in rows, recognised in columns",
+    "trace.reinitStats":     "Reset stats",
+    "trace.retour":          "Back"
   }
 
 };

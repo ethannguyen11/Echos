@@ -130,7 +130,10 @@ function testerMoteur(monde, bloc, verifie, source) {
       if (t === g.cleNom || typeof X.TEXTES[langue][g.cleNom] !== "string") brutes.push(langue + ":" + g.cleNom);
     });
     ["trace.titre", "trace.consigne", "trace.effacer", "trace.fermer", "trace.reconnu", "trace.inconnu",
-     "trace.tropCourt", "trace.historique", "trace.moyenne"].forEach(function (c) {
+     "trace.tropCourt", "trace.historique", "trace.moyenne", "trace.vise", "trace.viseLibre", "trace.delai",
+     "trace.valider", "trace.resume", "trace.resumeTitre", "trace.resumeVide", "trace.colVise", "trace.colEssais",
+     "trace.colTaux", "trace.colMoyenne", "trace.colMin", "trace.confusion", "trace.reinitStats",
+     "trace.retour"].forEach(function (c) {
       if (typeof X.TEXTES[langue][c] !== "string") brutes.push(langue + ":" + c);
     });
   });
@@ -306,6 +309,44 @@ function testerMoteur(monde, bloc, verifie, source) {
           res.parGlyphe.cercle.nombre === 2 && res.parGlyphe.cercle.moyenne === 0.7 &&
           res.parGlyphe.croix.nombre === 1 && res.parGlyphe.vague.nombre === 0 && res.inconnus === 1,
           JSON.stringify(res));
+
+  bloc("Trace : les statistiques par glyphe vise");
+
+  var essais = [{ vise: "cercle", glyphe: "cercle", score: 0.8 }, { vise: "cercle", glyphe: "spirale", score: 0.3 },
+                { vise: "cercle", glyphe: null, score: 0.2 }, { vise: "cercle", glyphe: "cercle", score: 0.9 },
+                { vise: "croix", glyphe: "croix", score: 0.7 }];
+  var copieEssais = JSON.stringify(essais);
+  var st = T.statsVisees(essais);
+  var pc = st.parVise.cercle;
+  verifie("par glyphe vise : essais, reussites et taux de reussite",
+          pc.essais === 4 && pc.reussites === 2 && pc.taux === 0.5 &&
+          st.parVise.croix.essais === 1 && st.parVise.croix.taux === 1, JSON.stringify(pc));
+  verifie("par glyphe vise : le score moyen", pc.moyenne === 0.55 && st.parVise.croix.moyenne === 0.7, JSON.stringify(pc));
+  verifie("par glyphe vise : le score minimum (ni le premier, ni le dernier)",
+          pc.minimum === 0.2 && st.parVise.croix.minimum === 0.7, JSON.stringify(pc));
+  verifie("un glyphe jamais vise : tout a 0",
+          JSON.stringify(st.parVise.vague) === JSON.stringify({ essais: 0, reussites: 0, taux: 0, moyenne: 0, minimum: 0 }));
+  verifie("le total compte tous les essais vises", st.total === 5, st.total);
+  var lc = st.confusion.cercle;
+  verifie("la matrice : vise en ligne, reconnu en colonne, 'aucun' pour non reconnu",
+          lc.cercle === 2 && lc.spirale === 1 && lc.aucun === 1 && lc.triangle === 0 &&
+          st.confusion.croix.croix === 1 && st.confusion.croix.aucun === 0 && st.confusion.cercle.croix === 0,
+          JSON.stringify(st.confusion));
+  verifie("chaque ligne a une colonne par glyphe plus 'aucun', et sa somme vaut le nombre d'essais",
+          G.every(function (g) {
+            var l = st.confusion[g.id], ks = Object.keys(l), somme = 0;
+            ks.forEach(function (k) { somme += l[k]; });
+            return ks.length === 7 && l.hasOwnProperty("aucun") && somme === st.parVise[g.id].essais;
+          }));
+  var bizarres = T.statsVisees([null, { vise: "carre", glyphe: "carre", score: 1 },
+                                { vise: "vague", glyphe: "carre", score: "x" }, { vise: "vague", glyphe: "aucun", score: 0.4 }]);
+  verifie("essais etranges : vise inconnu ignore, reconnu inconnu en 'aucun', score illisible = 0",
+          bizarres.total === 2 && bizarres.parVise.vague.essais === 2 && bizarres.confusion.vague.aucun === 2 &&
+          bizarres.parVise.vague.minimum === 0 && bizarres.parVise.vague.moyenne === 0.2 &&
+          bizarres.parVise.vague.reussites === 0, JSON.stringify(bizarres.parVise.vague));
+  verifie("sans essais (vide ou absent) : total 0, sans exception",
+          T.statsVisees([]).total === 0 && T.statsVisees().total === 0 && T.statsVisees(null).parVise.cercle.essais === 0);
+  verifie("statsVisees ne modifie pas les essais recus", JSON.stringify(essais) === copieEssais);
 }
 
 
@@ -354,7 +395,7 @@ function testerBanc(monde, bloc, verifie) {
         c.declencher("pointermove", { pointerId: 1, clientX: t[i].x + 10, clientY: t[i].y + 20, preventDefault: function () {} });
       }
       c.declencher("pointerup", { pointerId: 1 });
-      m.horloge.avancer(pause || 100);     // entre deux traits : moins que TRACE_DELAI_FIN
+      m.horloge.avancer(pause || 100);     // entre deux traits : moins que TRACE_FIN_DELAI_MS
     });
   }
   function texte(m, id) { return m.statiques[id].textContent || m.statiques[id].innerHTML; }
@@ -381,7 +422,7 @@ function testerBanc(monde, bloc, verifie) {
           X.ModeTest.pourTestsTrace().traits.length === 0 && S["banc-trace-resultat"].textContent === "");
 
   dessiner(m, dansLeCadre(cercle));
-  m.horloge.avancer(X.TRACE_DELAI_FIN);
+  m.horloge.avancer(X.TRACE_FIN_DELAI_MS);
   verifie("doigt leve : le glyphe reconnu et son score en pourcentage",
           /^Cercle · \d+ %$/.test(S["banc-trace-resultat"].textContent), S["banc-trace-resultat"].textContent);
   verifie("... et le score des six glyphes, le meilleur en evidence",
@@ -389,30 +430,30 @@ function testerBanc(monde, bloc, verifie) {
           S["banc-trace-scores"].innerHTML.indexOf('<span class="trace-meilleur">Cercle') !== -1,
           S["banc-trace-scores"].innerHTML);
 
-  // La croix en deux traits, separes de moins que TRACE_DELAI_FIN.
+  // La croix en deux traits, separes de moins que TRACE_FIN_DELAI_MS.
   var croix = dansLeCadre(aLaMain(G[4], 20, graine(12)));
-  dessiner(m, croix, X.TRACE_DELAI_FIN - 200);
-  m.horloge.avancer(X.TRACE_DELAI_FIN);
+  dessiner(m, croix, X.TRACE_FIN_DELAI_MS - 200);
+  m.horloge.avancer(X.TRACE_FIN_DELAI_MS);
   verifie("la croix en deux traits donne UN seul resultat : croix",
           S["banc-trace-resultat"].textContent.indexOf("Croix") === 0 && X.ModeTest.pourTestsTrace().historique.length === 2,
           S["banc-trace-resultat"].textContent);
 
   dessiner(m, [[{ x: 5, y: 5 }, { x: 8, y: 6 }, { x: 9, y: 9 }]]);
-  m.horloge.avancer(X.TRACE_DELAI_FIN);
+  m.horloge.avancer(X.TRACE_FIN_DELAI_MS);
   verifie("un tapotement : 'trop court', et il n'entre pas dans l'historique",
           S["banc-trace-resultat"].textContent === X.txt("trace.tropCourt") &&
           X.ModeTest.pourTestsTrace().historique.length === 2);
 
   dessiner(m, [[{ x: 10, y: 10 }, { x: 290, y: 280 }, { x: 20, y: 250 }, { x: 260, y: 15 }, { x: 150, y: 290 },
                 { x: 30, y: 120 }, { x: 280, y: 160 }, { x: 60, y: 30 }]]);
-  m.horloge.avancer(X.TRACE_DELAI_FIN);
+  m.horloge.avancer(X.TRACE_FIN_DELAI_MS);
   verifie("un gribouillis : 'non reconnu', avec le meilleur score quand meme",
           S["banc-trace-resultat"].textContent.indexOf("Signe non reconnu · meilleur : ") === 0,
           S["banc-trace-resultat"].textContent);
 
   for (var i = 0; i < 25; i++) {
     dessiner(m, dansLeCadre(aLaMain(G[i % 2 ? 1 : 5], 20, graine(50 + i))));
-    m.horloge.avancer(X.TRACE_DELAI_FIN);
+    m.horloge.avancer(X.TRACE_FIN_DELAI_MS);
   }
   var hist = X.ModeTest.pourTestsTrace().historique;
   verifie("l'historique garde les 20 derniers traces seulement", hist.length === X.TRACE_HISTORIQUE_MAX && hist.length === 20);
@@ -422,9 +463,120 @@ function testerBanc(monde, bloc, verifie) {
           /Vague : 10 × · moyenne \d+ %/.test(texte(m, "banc-trace-historique")),
           texte(m, "banc-trace-historique"));
 
+  // --- Le glyphe vise et le resume ---
+  var etat = X.ModeTest.pourTestsTrace();
+  var optionsVise = S["banc-trace-vise"].innerHTML.match(/<option value="[^"]*"/g) || [];
+  verifie("le selecteur du glyphe vise : Libre (par defaut) puis les six glyphes",
+          optionsVise.length === 7 && optionsVise[0] === '<option value=""' && etat.vise === "" &&
+          S["banc-trace-vise"].innerHTML.indexOf("Libre (sans stats)") !== -1 &&
+          G.every(function (g) { return S["banc-trace-vise"].innerHTML.indexOf('value="' + g.id + '"') !== -1; }),
+          S["banc-trace-vise"].innerHTML);
+  verifie("en mode Libre, aucun essai n'est compte", etat.essais.length === 0, etat.essais.length);
+
+  S["btn-trace-resume"].declencher("click");
+  verifie("Resume sans essai vise : l'etat vide, en clair",
+          S["banc-trace-resume"].classList.contains("actif") &&
+          S["banc-trace-resume-titre"].textContent === "Résumé · 0 essai(s) visé(s)" &&
+          texte(m, "banc-trace-resume-corps").indexOf("Aucun essai visé") === 0, texte(m, "banc-trace-resume-corps"));
+  S["btn-trace-retour"].declencher("click");
+  verifie("Retour referme le resume, le banc reste ouvert",
+          !S["banc-trace-resume"].classList.contains("actif") && S["banc-trace"].classList.contains("actif"));
+
+  S["banc-trace-vise"].value = "cercle";
+  S["banc-trace-vise"].declencher("change");
+  var cercleCadre = dansLeCadre(cercle);
+  dessiner(m, cercleCadre);
+  m.horloge.avancer(X.TRACE_FIN_DELAI_MS);
+  var triangleCadre = dansLeCadre(aLaMain(G[1], 20, graine(13)));
+  dessiner(m, triangleCadre);
+  m.horloge.avancer(X.TRACE_FIN_DELAI_MS);
+  var attenduTri = X.Trace.reconnaitre(triangleCadre);
+  etat = X.ModeTest.pourTestsTrace();
+  verifie("vise Cercle : chaque trace lisible devient un essai vise",
+          etat.essais.length === 2 && etat.essais[0].vise === "cercle" && etat.essais[0].glyphe === "cercle" &&
+          etat.essais[1].vise === "cercle" && etat.essais[1].glyphe === "triangle", JSON.stringify(etat.essais));
+  verifie("l'essai garde le score du glyphe VISE, pas celui du reconnu",
+          etat.essais[1].score === attenduTri.scores.cercle && attenduTri.scores.cercle < attenduTri.score,
+          JSON.stringify(etat.essais[1]) + " " + JSON.stringify(attenduTri.scores));
+  dessiner(m, [[{ x: 5, y: 5 }, { x: 8, y: 6 }, { x: 9, y: 9 }]]);
+  m.horloge.avancer(X.TRACE_FIN_DELAI_MS);
+  verifie("un tapotement n'est pas un essai vise", X.ModeTest.pourTestsTrace().essais.length === 2);
+
+  S["btn-trace-resume"].declencher("click");
+  var corps = S["banc-trace-resume-corps"].innerHTML;
+  verifie("Resume : titre, puis une ligne par glyphe vise (essais, reussite, moyenne, minimum)",
+          S["banc-trace-resume-titre"].textContent === "Résumé · 2 essai(s) visé(s)" &&
+          corps.indexOf("<tr><td>Cercle</td><td>2</td><td>50 %</td>") !== -1 &&
+          corps.indexOf("<td>Triangle</td>") === -1, corps);
+  verifie("Resume : la matrice de confusion, diagonale en evidence, le triangle en colonne Tri",
+          /<tr><th>Cer<\/th><td class="trace-diagonale">1<\/td><td>1<\/td>/.test(corps) &&
+          corps.indexOf("<th>Tri</th>") !== -1 && corps.indexOf("<th>?</th>") !== -1, corps);
+  S["btn-trace-reinit"].declencher("click");
+  verifie("Reinitialiser les stats : plus aucun essai, le resume revient a l'etat vide, l'historique reste",
+          X.ModeTest.pourTestsTrace().essais.length === 0 && texte(m, "banc-trace-resume-corps").indexOf("Aucun essai visé") === 0 &&
+          X.ModeTest.pourTestsTrace().historique.length === 20);
+  S["btn-trace-retour"].declencher("click");
+
+  // --- Le delai de fin et Valider ---
+  verifie("le curseur part de TRACE_FIN_DELAI_MS (700), bornes de config.js",
+          X.TRACE_FIN_DELAI_MS === 700 && S["banc-trace-delai"].value === "700" &&
+          S["banc-trace-delai"].min === "300" && S["banc-trace-delai"].max === "1200" &&
+          S["banc-trace-delai-texte"].textContent === "Fin du tracé : 700 ms", S["banc-trace-delai-texte"].textContent);
+  function nbHist() { return X.ModeTest.pourTestsTrace().essais.length; }
+  S["banc-trace-delai"].value = "300";
+  S["banc-trace-delai"].declencher("input");
+  dessiner(m, cercleCadre, 1);     // 1 ms passe deja apres le doigt leve
+  m.horloge.avancer(298);
+  var avant300 = nbHist();
+  m.horloge.avancer(1);
+  verifie("curseur a 300 ms : le resultat arrive 300 ms apres le doigt leve, pas avant",
+          X.ModeTest.pourTestsTrace().delai === 300 && avant300 === 0 && nbHist() === 1, avant300 + " / " + nbHist());
+  S["banc-trace-delai"].value = "1200";
+  S["banc-trace-delai"].declencher("input");
+  dessiner(m, cercleCadre, 1);
+  m.horloge.avancer(1099);
+  var avant1200 = nbHist();
+  m.horloge.avancer(100);
+  verifie("curseur a 1200 ms : rien a 1100 ms, le resultat a 1200 ms",
+          avant1200 === 1 && nbHist() === 2 && S["banc-trace-delai-texte"].textContent === "Fin du tracé : 1200 ms");
+  S["banc-trace-delai"].value = "5000";
+  S["banc-trace-delai"].declencher("input");
+  var haut = X.ModeTest.pourTestsTrace().delai;
+  S["banc-trace-delai"].value = "10";
+  S["banc-trace-delai"].declencher("input");
+  var bas = X.ModeTest.pourTestsTrace().delai;
+  S["banc-trace-delai"].value = "333";
+  S["banc-trace-delai"].declencher("input");
+  verifie("le curseur reste entre 300 et 1200 ms, par pas de 50",
+          haut === 1200 && bas === 300 && X.ModeTest.pourTestsTrace().delai === 350, haut + " " + bas + " " + X.ModeTest.pourTestsTrace().delai);
+
+  S["banc-trace-delai"].value = "1200";
+  S["banc-trace-delai"].declencher("input");
+  dessiner(m, cercleCadre, 1);
+  S["btn-trace-valider"].declencher("click");
+  var apresValider = nbHist();
+  m.horloge.avancer(2000);
+  verifie("Valider termine le trace tout de suite, et une seule fois (le minuteur est annule)",
+          apresValider === 3 && nbHist() === 3 && S["banc-trace-resultat"].textContent.indexOf("Cercle") === 0,
+          apresValider + " / " + nbHist());
+  S["btn-trace-valider"].declencher("click");
+  S["btn-trace-effacer"].declencher("click");
+  S["btn-trace-valider"].declencher("click");
+  var cv = S["banc-trace-cadre"];
+  cv.declencher("pointerdown", { pointerId: 1, clientX: 50, clientY: 50, preventDefault: function () {} });
+  cv.declencher("pointermove", { pointerId: 1, clientX: 250, clientY: 250, preventDefault: function () {} });
+  S["btn-trace-valider"].declencher("click");
+  verifie("Valider ne fait rien : resultat deja affiche, cadre vide, ou doigt encore pose",
+          nbHist() === 3 && S["banc-trace-resultat"].textContent === "", nbHist());
+  cv.declencher("pointerup", { pointerId: 1 });
+  S["btn-trace-effacer"].declencher("click");
+
   S["btn-trace-fermer"].declencher("click");
   verifie("Fermer cache l'ecran et garde l'historique en memoire",
           !S["banc-trace"].classList.contains("actif") && X.ModeTest.pourTestsTrace().historique.length === 20);
+  verifie("Fermer garde aussi les essais vises, le glyphe vise et le delai",
+          X.ModeTest.pourTestsTrace().essais.length === 3 && X.ModeTest.pourTestsTrace().vise === "cercle" &&
+          X.ModeTest.pourTestsTrace().delai === 1200);
   verifie("rien n'est sauvegarde : aucune cle ecrite par le banc", Object.keys(m.stockage).length === 0,
           Object.keys(m.stockage).join(","));
 
@@ -432,13 +584,34 @@ function testerBanc(monde, bloc, verifie) {
   X.definirLangue("en");
   S["btn-banc-trace"].declencher("click");
   dessiner(m, dansLeCadre(cercle));
-  m.horloge.avancer(X.TRACE_DELAI_FIN);
+  m.horloge.avancer(X.TRACE_FIN_DELAI_MAX);     // le curseur est reste a 1200 ms
+  S["btn-trace-resume"].declencher("click");
   var tout = [S["banc-trace-titre"].textContent, S["banc-trace-consigne"].textContent,
               S["banc-trace-resultat"].textContent, texte(m, "banc-trace-scores"), texte(m, "banc-trace-historique"),
-              S["btn-trace-effacer"].textContent].join(" | ");
+              S["btn-trace-effacer"].textContent, S["btn-trace-valider"].textContent, S["btn-trace-resume"].textContent,
+              S["banc-trace-vise-texte"].textContent, texte(m, "banc-trace-vise"), S["banc-trace-delai-texte"].textContent,
+              S["banc-trace-resume-titre"].textContent, texte(m, "banc-trace-resume-corps"),
+              S["btn-trace-reinit"].textContent, S["btn-trace-retour"].textContent].join(" | ");
   verifie("en anglais : tout est traduit, aucune cle brute, aucun {jeton}",
           tout.indexOf("Tracing bench") !== -1 && tout.indexOf("Circle") !== -1 && tout.indexOf("Clear") !== -1 &&
+          tout.indexOf("Target glyph") !== -1 && tout.indexOf("Summary · 4 targeted") !== -1 &&
+          tout.indexOf("Success") !== -1 && tout.indexOf("Reset stats") !== -1 && tout.indexOf("Done") !== -1 &&
           !/trace\.|\{|\}|undefined|NaN/.test(tout), tout);
+
+  // Le plafond des essais vises : les TRACE_STATS_MAX derniers.
+  var mp = mondeBanc();
+  mp.ctx.ModeTest.preparerPanneau();
+  mp.statiques["btn-banc-trace"].declencher("click");
+  var ep = mp.ctx.ModeTest.pourTestsTrace();
+  for (var q = 0; q < mp.ctx.TRACE_STATS_MAX; q++) ep.essais.push({ vise: "vague", glyphe: null, score: 0 });
+  mp.statiques["banc-trace-vise"].value = "cercle";
+  mp.statiques["banc-trace-vise"].declencher("change");
+  dessiner(mp, dansLeCadre(cercle));
+  mp.horloge.avancer(mp.ctx.TRACE_FIN_DELAI_MS);
+  ep = mp.ctx.ModeTest.pourTestsTrace();
+  verifie("les essais vises gardent les TRACE_STATS_MAX (1000) derniers seulement",
+          mp.ctx.TRACE_STATS_MAX === 1000 && ep.essais.length === 1000 && ep.essais[999].vise === "cercle",
+          ep.essais.length);
 
   // Mode test eteint : le bouton ne fait rien.
   var mo = mondeBanc(false);

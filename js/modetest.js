@@ -400,15 +400,23 @@ function preparerBreches() {
 
    Pour sentir, sur le telephone, la reconnaissance des signes de
    js/trace.js avant d'en faire un jeu. On trace dans le cadre ; le
-   doigt leve TRACE_DELAI_FIN millisecondes, le trace est fini (la
-   croix se fait donc en deux traits) : le glyphe reconnu, son score,
-   et le score des six glyphes s'affichent. Le trace reste visible
-   jusqu'au suivant, qui efface le cadre en commencant.
+   doigt leve trace.delai millisecondes (TRACE_FIN_DELAI_MS au depart,
+   reglable par le curseur), le trace est fini (la croix se fait donc
+   en deux traits) ; "Valider" le termine tout de suite. Le glyphe
+   reconnu, son score et le score des six glyphes s'affichent. Le
+   trace reste visible jusqu'au suivant, qui efface le cadre.
 
    L'HISTORIQUE des TRACE_HISTORIQUE_MAX derniers traces vit en
    memoire seulement : rien n'est ecrit dans localStorage, et il
    disparait au rechargement. Il donne, par glyphe reconnu, le nombre
    de traces et le score moyen. Un trace trop court n'y entre pas.
+
+   LE GLYPHE VISE : si on choisit le glyphe que l'on va tracer, chaque
+   trace lisible devient un "essai vise" (en memoire seulement). Le
+   bouton "Resume" montre, par glyphe vise, les essais, le taux de
+   reussite, le score moyen et minimum DU GLYPHE VISE, et la matrice
+   de confusion (Trace.statsVisees). "Libre" (le defaut) ne compte
+   rien : le banc se comporte comme avant.
 
    Rien ici ne touche au combat, a la capture, aux breches ni a la
    sauvegarde.
@@ -418,9 +426,12 @@ var trace = {
   pret: false,
   traits: [],          // le trace en cours : [[{x, y}, ...], ...]
   doigt: null,         // l'identifiant du pointeur qui dessine
-  minuteur: null,      // la fin du trace, apres TRACE_DELAI_FIN
+  minuteur: null,      // la fin du trace, apres trace.delai
   fini: false,         // true : le prochain appui efface le cadre
-  historique: []       // [{ glyphe, score }], le plus recent a la fin
+  historique: [],      // [{ glyphe, score }], le plus recent a la fin
+  delai: TRACE_FIN_DELAI_MS,   // le reglage du curseur, en memoire
+  vise: "",            // le glyphe vise ("" : libre, rien n'est compte)
+  essais: []           // [{ vise, glyphe, score }], les essais vises
 };
 
 function traceCadre() { return elem("banc-trace-cadre"); }
@@ -497,7 +508,26 @@ function traceGlisse(ev) {
 function traceLeve(ev) {
   if (trace.doigt === null || ev.pointerId !== trace.doigt) return;
   trace.doigt = null;
-  trace.minuteur = setTimeout(traceTerminer, TRACE_DELAI_FIN);
+  trace.minuteur = setTimeout(traceTerminer, trace.delai);
+}
+
+/* "Valider" : le trace est fini tout de suite, sans attendre le
+   delai. Sans effet si rien n'est trace, si le doigt est encore pose
+   ou si le resultat est deja affiche. */
+function traceValider() {
+  if (trace.doigt !== null || trace.fini || !trace.traits.length) return;
+  clearTimeout(trace.minuteur);
+  trace.minuteur = null;
+  traceTerminer();
+}
+
+// Le curseur : un delai borne, arrondi au pas, et son libelle.
+function traceReglerDelai(valeur) {
+  var v = Math.round(Number(valeur) / TRACE_FIN_DELAI_PAS) * TRACE_FIN_DELAI_PAS;
+  if (!isFinite(v)) v = TRACE_FIN_DELAI_MS;
+  trace.delai = Math.max(TRACE_FIN_DELAI_MIN, Math.min(TRACE_FIN_DELAI_MAX, v));
+  elem("banc-trace-delai").value = String(trace.delai);
+  elem("banc-trace-delai-texte").textContent = txt("trace.delai", { ms: trace.delai });
 }
 
 function pourcent(s) { return Math.round(s * 100); }
@@ -535,7 +565,86 @@ function traceTerminer() {
   trace.historique.push({ glyphe: r.glyphe, score: r.score });
   while (trace.historique.length > TRACE_HISTORIQUE_MAX) trace.historique.shift();
   traceAfficherHistorique();
+
+  if (trace.vise) {
+    trace.essais.push({ vise: trace.vise, glyphe: r.glyphe, score: r.scores[trace.vise] });
+    while (trace.essais.length > TRACE_STATS_MAX) trace.essais.shift();
+    traceAfficherResume();
+  }
   return r;
+}
+
+/* LE RESUME : une page qui tient sur une capture d'ecran d'iPhone.
+   Un tableau (une ligne par glyphe vise essaye) puis la matrice de
+   confusion : vise en ligne, reconnu en colonne, "?" pour non
+   reconnu. Les colonnes portent les 3 premieres lettres du nom. */
+function traceAbrege(id) { return nomGlyphe(id).slice(0, 3); }
+
+function traceAfficherResume() {
+  var st = Trace.statsVisees(trace.essais, GLYPHES);
+  elem("banc-trace-resume-titre").textContent = txt("trace.resumeTitre", { nombre: st.total });
+  var zone = elem("banc-trace-resume-corps");
+  if (st.total === 0) {
+    zone.innerHTML = '<p class="trace-resume-vide">' + txt("trace.resumeVide") + "</p>";
+    return st;
+  }
+  var essayes = GLYPHES.filter(function (g) { return st.parVise[g.id].essais > 0; });
+
+  var t1 = '<table class="trace-tableau"><tr><th>' + txt("trace.colVise") + "</th><th>" +
+           txt("trace.colEssais") + "</th><th>" + txt("trace.colTaux") + "</th><th>" +
+           txt("trace.colMoyenne") + "</th><th>" + txt("trace.colMin") + "</th></tr>";
+  essayes.forEach(function (g) {
+    var p = st.parVise[g.id];
+    t1 += "<tr><td>" + nomGlyphe(g.id) + "</td><td>" + p.essais + "</td><td>" + pourcent(p.taux) +
+          " %</td><td>" + pourcent(p.moyenne) + "</td><td>" + pourcent(p.minimum) + "</td></tr>";
+  });
+  t1 += "</table>";
+
+  var t2 = '<div class="trace-confusion-titre">' + txt("trace.confusion") + "</div>" +
+           '<table class="trace-tableau trace-confusion"><tr><th></th>';
+  GLYPHES.forEach(function (g) { t2 += "<th>" + traceAbrege(g.id) + "</th>"; });
+  t2 += "<th>?</th></tr>";
+  essayes.forEach(function (g) {
+    var ligne = st.confusion[g.id];
+    t2 += "<tr><th>" + traceAbrege(g.id) + "</th>";
+    GLYPHES.forEach(function (h) {
+      var n = ligne[h.id];
+      t2 += "<td" + (h.id === g.id ? ' class="trace-diagonale"' : "") + ">" + (n || "·") + "</td>";
+    });
+    t2 += "<td>" + (ligne.aucun || "·") + "</td></tr>";
+  });
+  t2 += "</table>";
+
+  zone.innerHTML = t1 + t2;
+  return st;
+}
+
+function traceOuvrirResume() {
+  traceAfficherResume();
+  elem("banc-trace-resume").classList.add("actif");
+}
+
+function traceFermerResume() { elem("banc-trace-resume").classList.remove("actif"); }
+
+function traceReinitialiserStats() {
+  trace.essais = [];
+  traceAfficherResume();
+}
+
+// Le selecteur du glyphe vise : "Libre" puis les six glyphes.
+function traceRemplirVise() {
+  var html = '<option value=""' + (trace.vise ? "" : " selected") + ">" + txt("trace.viseLibre") + "</option>";
+  GLYPHES.forEach(function (g) {
+    html += '<option value="' + g.id + '"' + (g.id === trace.vise ? " selected" : "") + ">" +
+            nomGlyphe(g.id) + "</option>";
+  });
+  elem("banc-trace-vise").innerHTML = html;
+  elem("banc-trace-vise").value = trace.vise;
+}
+
+function traceChoisirVise(valeur) {
+  var ok = GLYPHES.some(function (g) { return g.id === valeur; });
+  trace.vise = ok ? valeur : "";
 }
 
 function traceAfficherHistorique() {
@@ -556,6 +665,18 @@ function ouvrirTrace() {
   elem("banc-trace-consigne").textContent = txt("trace.consigne");
   elem("btn-trace-effacer").textContent = txt("trace.effacer");
   elem("btn-trace-fermer").textContent = txt("trace.fermer");
+  elem("btn-trace-valider").textContent = txt("trace.valider");
+  elem("btn-trace-resume").textContent = txt("trace.resume");
+  elem("btn-trace-reinit").textContent = txt("trace.reinitStats");
+  elem("btn-trace-retour").textContent = txt("trace.retour");
+  elem("banc-trace-vise-texte").textContent = txt("trace.vise");
+  traceRemplirVise();
+  var curseur = elem("banc-trace-delai");
+  curseur.min = String(TRACE_FIN_DELAI_MIN);
+  curseur.max = String(TRACE_FIN_DELAI_MAX);
+  curseur.step = String(TRACE_FIN_DELAI_PAS);
+  traceReglerDelai(trace.delai);
+  traceFermerResume();
   elem("banc-trace").classList.add("actif");
   traceDimensionner();     // apres l'affichage : le cadre a enfin sa taille
   traceEffacer();
@@ -580,6 +701,12 @@ function preparerTrace() {
   elem("btn-banc-trace").addEventListener("click", ouvrirTrace);
   elem("btn-trace-effacer").addEventListener("click", traceEffacer);
   elem("btn-trace-fermer").addEventListener("click", fermerTrace);
+  elem("btn-trace-valider").addEventListener("click", traceValider);
+  elem("btn-trace-resume").addEventListener("click", traceOuvrirResume);
+  elem("btn-trace-retour").addEventListener("click", traceFermerResume);
+  elem("btn-trace-reinit").addEventListener("click", traceReinitialiserStats);
+  elem("banc-trace-vise").addEventListener("change", function () { traceChoisirVise(elem("banc-trace-vise").value); });
+  elem("banc-trace-delai").addEventListener("input", function () { traceReglerDelai(elem("banc-trace-delai").value); });
   trace.pret = true;
 }
 
