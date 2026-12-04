@@ -97,6 +97,68 @@ button { font-family: inherit; }
   border: none; border-radius: 12px;
 }
 
+/* Le bouton "Journal" de l'aide : sous les lignes, plus discret que
+   Fermer. Cache par js/aide.js quand les breches sont eteintes. */
+#btn-aide-journal {
+  width: 100%; min-height: 44px; margin-top: 6px; padding: 12px;
+  font-size: 15px; font-weight: 600;
+  color: #e8dcf5; background: transparent;
+  border: 1px solid #4a3a5e; border-radius: 12px;
+}
+
+/* ---------- Le journal des breches ----------
+   Par-dessus l'aide, tout l'ecran (390 px sur iPhone). Il defile en
+   hauteur seulement : les noms longs passent a la ligne. */
+#journal {
+  display: none;
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 2560;
+  background: rgba(0, 0, 0, 0.75);
+  justify-content: center;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+#journal.actif { display: flex; }
+
+#journal-carte {
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 420px; max-height: 100%;
+  box-sizing: border-box;
+  padding: 18px 16px 14px;
+  background: #14101a; color: #ddd;
+  border: 1px solid #4a3a5e; border-radius: 14px;
+}
+
+#journal-titre { margin: 0 0 8px; font-size: 20px; letter-spacing: 1px; color: #eee; }
+
+#journal-corps {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overflow-wrap: anywhere;
+}
+
+.journal-saison { font-size: 16px; font-weight: 600; color: #e8dcf5; }
+.journal-compteur { margin: 4px 0 8px; font-size: 14px; color: #b9aec8; }
+.journal-section { margin-top: 14px; }
+.journal-section h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: #9a90a8; }
+.journal-liste { list-style: none; margin: 0; padding: 0; }
+.journal-element { min-height: 44px; padding: 6px 0; border-bottom: 1px solid #2a2033; box-sizing: border-box; }
+.journal-principal { font-size: 15px; color: #eee; }
+.journal-detail { font-size: 13px; color: #b9aec8; margin-top: 2px; }
+.journal-vide { margin: 6px 0; font-size: 14px; line-height: 1.45; color: #9a90a8; }
+.journal-etat-vide { margin: 28px 0 20px; text-align: center; }
+.journal-vide-titre { margin: 0 0 8px; font-size: 17px; color: #e8dcf5; }
+
+#btn-fermer-journal {
+  flex: none;
+  width: 100%; min-height: 44px; margin-top: 12px; padding: 14px;
+  font-size: 16px; font-weight: 600;
+  color: #fff; background: #4a3a5e;
+  border: none; border-radius: 12px;
+}
+
 /* ---------- Accueil ---------- */
 
 #depart {
@@ -246,6 +308,34 @@ button { font-family: inherit; }
 #banc-trace-resultat { min-height: 1.4em; color: #eee; font-size: 16px; text-align: center; }
 #banc-trace-scores, #banc-trace-historique { line-height: 1.5; }
 .trace-meilleur { color: #d4a02a; font-weight: 600; }
+
+/* Les reglages du banc (glyphe vise, delai de fin) : une ligne
+   chacun, assez haute pour le doigt (44 px). */
+.trace-reglage { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.trace-reglage span { flex: none; min-width: 9em; color: #eee; }
+.trace-reglage select { flex: 1; min-width: 0; min-height: 44px; font-size: 14px; }
+.trace-reglage input[type="range"] { flex: 1; min-width: 0; min-height: 44px; margin: 0; }
+
+/* Le resume : par-dessus le banc, en entier sur une capture (390 px
+   de large, pas de defilement horizontal). */
+#banc-trace-resume { display: none; }
+#banc-trace-resume.actif {
+  display: flex; flex-direction: column; gap: 10px;
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  padding: 50px 12px 24px;
+  background: #0d0812;
+  overflow-y: auto; overflow-x: hidden;
+}
+.trace-tableau { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; color: #eee; }
+.trace-tableau th, .trace-tableau td { padding: 4px 2px; text-align: center; border-bottom: 1px solid #2a2033; }
+.trace-tableau th { color: #9a90a8; font-weight: 600; }
+.trace-tableau td:first-child { text-align: left; }
+.trace-confusion td, .trace-confusion th { font-size: 12px; }
+.trace-confusion td:first-child { text-align: center; }
+.trace-diagonale { color: #d4a02a; font-weight: 600; }
+.trace-confusion-titre { color: #9a90a8; margin-top: 6px; }
+.trace-resume-vide { color: #eee; font-size: 14px; text-align: center; margin: 24px 0; }
+#banc-trace .banc-3d-ligne button { min-height: 44px; }
 
 .banc-3d-ligne { display: flex; flex-wrap: wrap; gap: 6px; }
 .banc-3d-ligne button { flex: 1; min-width: 30%; padding: 10px 6px; font-size: 12px; }

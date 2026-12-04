@@ -292,7 +292,30 @@ var MUTATIONS = [
   { fichier: "js/brechesjeu.js", quoi: "simuler sans sauver",
     avant: "  donnees = r.donnees;\n  sauverBreches(cle(), donnees);\n  return true;", apres: "  donnees = r.donnees;\n  return true;" },
   { fichier: "js/breches.js", quoi: "les regles lisent l'horloge",
-    avant: "function cranDuJour(breche, jour) {", apres: "function cranDuJour(breche, jour) {\n  var t = Date.now();" }
+    avant: "function cranDuJour(breche, jour) {", apres: "function cranDuJour(breche, jour) {\n  var t = Date.now();" },
+
+  // --- Reprise de decembre : la bascule avec la date reelle ---
+  { fichier: "js/brechesjeu.js", quoi: "la bascule n'a lieu qu'au rechargement de la page",
+    avant: "  if (!donnees || cleChargee !== c) {\n    donnees = chargerBreches(c, mois);\n    cleChargee = c;\n  }\n  var b = basculerSaison(donnees, mois, BRECHES_JOUEUR_ID);",
+    apres: "  var neuf = !donnees || cleChargee !== c;\n  if (neuf) {\n    donnees = chargerBreches(c, mois);\n    cleChargee = c;\n  }\n" +
+           "  var b = neuf ? basculerSaison(donnees, mois, BRECHES_JOUEUR_ID) : { change: false, donnees: donnees };" },
+  { fichier: "js/brechesjeu.js", quoi: "la bascule ignore le fuseau de l'instant (UTC)",
+    avant: "  return jourCalendaire(t, horloge.decalage(t)) + simules;", apres: "  return jourCalendaire(t, 0) + simules;" },
+  { fichier: "js/breches.js", quoi: "le changement d'annee perd l'annee (janvier 2027 lu 2026-01)",
+    avant: "    annee: ae + ere * 400 + (mois <= 2 ? 1 : 0),", apres: "    annee: ae + ere * 400," },
+  { fichier: "js/breches.js", quoi: "un mois sans saison n'a plus de breche (repli a null)",
+    avant: "return saisons[rang % saisons.length] || null;", apres: "return null;" },
+  { fichier: "js/breches.js", quoi: "une saison de repli abimee fait planter",
+    avant: "if (!s || !s.familles || !Object.prototype.hasOwnProperty.call(s.familles, categorie)) return null;",
+    apres: "if (!s.familles || !Object.prototype.hasOwnProperty.call(s.familles, categorie)) return null;" },
+  { fichier: "js/brechesjeu.js", quoi: "une breche sans boss (saison sans trio) s'affiche quand meme",
+    avant: "  if (!boss && statut !== \"possedee\") return null;     // saison sans trio pour ce lieu\n", apres: "" },
+  { fichier: "js/breches.js", quoi: "la bascule remet le journal a zero en changeant d'annee",
+    avant: "  d.saison = mois;\n  d.breches = [];",
+    apres: "  if (mois.slice(0, 4) !== String(donnees.saison).slice(0, 4)) d.journal = [];\n  d.saison = mois;\n  d.breches = [];" },
+  { fichier: "js/breches.js", quoi: "le trophee de saison de novembre est remplace en janvier",
+    avant: "  for (var i = 0; i < trophees.length; i++) if (trophees[i].id === t.id) return trophees.slice();",
+    apres: "  for (var i = 0; i < trophees.length; i++) if (trophees[i].id === t.id || (t.type === \"saison\" && trophees[i].type === \"saison\")) return trophees.slice();" }
 ];
 
 function lancer() {

@@ -293,9 +293,63 @@ function resumeHistorique(historique, glyphes) {
   return { parGlyphe: parGlyphe, inconnus: inconnus };
 }
 
+function arrondi3(v) { return Math.round(v * 1000) / 1000; }
+
+/* LES STATISTIQUES PAR GLYPHE VISE (le banc de trace).
+
+   essais : [{ vise, glyphe, score }]
+     vise    le glyphe que l'on VOULAIT tracer ;
+     glyphe  celui que reconnaitre a rendu (null : non reconnu) ;
+     score   le score du glyphe VISE (pas du reconnu) : c'est lui qui
+             dit si la tolerance du glyphe vise est bien reglee.
+
+   Rend
+     { total,
+       parVise:   { id: { essais, reussites, taux, moyenne, minimum } },
+       confusion: { vise: { reconnu: n, ..., aucun: n } } }
+   taux, moyenne et minimum vont de 0 a 1 (0 sans essai). La ligne de
+   confusion d'un vise a une colonne par glyphe, plus "aucun" (non
+   reconnu). Un essai dont le vise n'est pas dans la bibliotheque est
+   ignore ; un reconnu inconnu de la bibliotheque compte en "aucun". */
+function statsVisees(essais, glyphes) {
+  glyphes = glyphes || GLYPHES;
+  var parVise = {}, confusion = {}, total = 0;
+  glyphes.forEach(function (g) {
+    parVise[g.id] = { essais: 0, reussites: 0, taux: 0, moyenne: 0, minimum: 0 };
+    var ligne = {};
+    glyphes.forEach(function (h) { ligne[h.id] = 0; });
+    ligne.aucun = 0;
+    confusion[g.id] = ligne;
+  });
+
+  (essais || []).forEach(function (e) {
+    if (!e || !Object.prototype.hasOwnProperty.call(parVise, e.vise)) return;
+    var p = parVise[e.vise];
+    var s = estNombre(e.score) ? e.score : 0;
+    p.minimum = p.essais === 0 ? s : Math.min(p.minimum, s);
+    p.moyenne = (p.moyenne * p.essais + s) / (p.essais + 1);
+    p.essais++;
+    if (e.glyphe === e.vise) p.reussites++;
+    var ligne = confusion[e.vise];
+    var colonne = e.glyphe && e.glyphe !== "aucun" &&
+                  Object.prototype.hasOwnProperty.call(ligne, e.glyphe) ? e.glyphe : "aucun";
+    ligne[colonne]++;
+    total++;
+  });
+
+  for (var id in parVise) {
+    var q = parVise[id];
+    q.taux = q.essais ? arrondi3(q.reussites / q.essais) : 0;
+    q.moyenne = arrondi3(q.moyenne);
+    q.minimum = arrondi3(q.minimum);
+  }
+  return { total: total, parVise: parVise, confusion: confusion };
+}
+
 return {
   reconnaitre: reconnaitre,
   resumeHistorique: resumeHistorique,
+  statsVisees: statsVisees,
 
   // Les etapes, pour verifier/trace.js.
   nettoyer: nettoyer,

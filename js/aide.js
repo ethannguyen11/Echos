@@ -23,6 +23,14 @@ function dessiner() {
   elem("aide-titre").textContent = txt("aide.titre");
   elem("btn-fermer-aide").textContent = txt("aide.fermer");
 
+  // Le bouton "Journal" (js/journal.js) : seulement si les breches
+  // sont allumees. Absent de la page (anciens tests) : rien a faire.
+  var bj = elem("btn-aide-journal");
+  if (bj) {
+    bj.textContent = txt("journal.bouton");
+    bj.style.display = typeof Journal !== "undefined" && Journal.visible() ? "" : "none";
+  }
+
   var zone = elem("aide-lignes");
   zone.innerHTML = "";
   lignes().forEach(function (l) {
