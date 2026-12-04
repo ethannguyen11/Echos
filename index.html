@@ -244,7 +244,19 @@
   <div id="aide-carte">
     <h2 id="aide-titre"></h2>
     <div id="aide-lignes"></div>
+    <button id="btn-aide-journal"></button>
     <button id="btn-fermer-aide"></button>
+  </div>
+</div>
+
+<!-- ------------------ LE JOURNAL DES BRECHES ------------------
+     Ouvert depuis l'aide, par-dessus elle. Lecture seule : rempli
+     par js/journal.js a chaque ouverture, il n'ecrit rien. -->
+<div id="journal">
+  <div id="journal-carte">
+    <h2 id="journal-titre"></h2>
+    <div id="journal-corps"></div>
+    <button id="btn-fermer-journal"></button>
   </div>
 </div>
 
@@ -317,6 +329,7 @@
 <script src="js/modetest.js"></script>
 <script src="js/ecran3.js"></script>
 <script src="js/brechesjeu.js"></script>
+<script src="js/journal.js"></script>
 <script src="js/jeu.js"></script>
 
 </body>

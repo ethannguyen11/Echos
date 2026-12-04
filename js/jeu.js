@@ -97,6 +97,9 @@ elem("btn-fermer-ico").addEventListener("click", Ico.fermer);
 // Le bouton "?" ; et "Ico" cache tant que son panneau est en pause.
 elem("btn-aide").addEventListener("click", Aide.ouvrir);
 elem("btn-fermer-aide").addEventListener("click", Aide.fermer);
+// Le journal des breches, ouvert depuis l'aide (js/journal.js).
+elem("btn-aide-journal").addEventListener("click", Journal.ouvrir);
+elem("btn-fermer-journal").addEventListener("click", Journal.fermer);
 Aide.appliquerPanneauIco();
 
 /* Un appui n'importe ou efface l'intervention d'Ico en cours.

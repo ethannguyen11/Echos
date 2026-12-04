@@ -41,6 +41,7 @@ var FICHIERS = [
   "js/modetest.js",
   "js/ecran3.js",
   "js/brechesjeu.js",
+  "js/journal.js",
   "js/jeu.js"
 ];
 
@@ -70,7 +71,8 @@ titre("1. Syntaxe des fichiers");
 
 FICHIERS.concat(["verifier/tests.js", "verifier/parcours.js", "verifier/breches.js",
                  "verifier/mutations-breches.js", "verifier/trace.js",
-                 "verifier/mutations-trace.js"]).forEach(function (f) {
+                 "verifier/mutations-trace.js", "verifier/journal.js",
+                 "verifier/mutations-journal.js"]).forEach(function (f) {
   try {
     new vm.Script(lire(f), { filename: f });
     ligne(true, f);
@@ -473,6 +475,31 @@ try {
   });
 } catch (e) {
   ligne(false, "les tests du trace n'ont pas pu aller au bout", e.message);
+}
+
+
+/* ------------------------------------------------------------
+   9. LE JOURNAL DES BRECHES
+   verifier/journal.js : l'ecran en lecture seule ouvert depuis
+   l'aide. La preuve que ces tests savent echouer :
+   node verifier/mutations-journal.js
+   ------------------------------------------------------------ */
+
+titre("9. Journal des breches");
+
+try {
+  var testsJournal = require("./verifier/journal.js").lancerTestsJournal();
+  var sectionJournal = "";
+
+  testsJournal.forEach(function (r) {
+    if (r.section !== sectionJournal) {
+      sectionJournal = r.section;
+      console.log(GRIS + "  [" + sectionJournal + "]" + NORMAL);
+    }
+    ligne(r.ok, r.quoi, r.detail);
+  });
+} catch (e) {
+  ligne(false, "les tests du journal n'ont pas pu aller au bout", e.message);
 }
 
 

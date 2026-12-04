@@ -1269,6 +1269,12 @@ var BRECHES_JOUEUR_ID         = "local";
 var CLE_BRECHES_TEST_JOURS  = "echos_breches_test_jours";
 var BRECHES_TERRAINS_ESSAI  = 4;
 
+/* LE JOURNAL (js/journal.js), en lecture seule. L'historique des
+   victoires montre les JOURNAL_HISTORIQUE_AFFICHE plus recentes ;
+   les autres sont comptees en une ligne (elles restent sauvees,
+   jusqu'a BRECHES_JOURNAL_MAX). */
+var JOURNAL_HISTORIQUE_AFFICHE = 100;
+
 
 /* ============================================================
    LE TRACE DES SORTS (js/trace.js) : BANC D'ESSAI SEULEMENT
