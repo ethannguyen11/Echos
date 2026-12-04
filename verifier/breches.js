@@ -43,6 +43,7 @@ function lancerTestsBreches(options) {
     testerSauvegarde(monde, bloc, verifie);
     testerJeu(monde, bloc, verifie);
     testerModeTest(monde, bloc, verifie);
+    testerBasculeReelle(monde, bloc, verifie);
   } catch (e) {
     verifie("les tests des breches vont au bout sans exception", false,
             String(e && e.stack || e).split(/\r?\n/).slice(0, 3).join(" "));
@@ -1151,6 +1152,220 @@ function testerModeTest(monde, bloc, verifie) {
 function resultatEgal(verifie, quoi, obtenu, attendu) {
   var o = JSON.stringify(obtenu), a = JSON.stringify(attendu);
   verifie(quoi, o === a, "attendu " + a + "\n        obtenu  " + o);
+}
+
+
+/* ------------------------------------------------------------
+   REPRISE DE DECEMBRE : LA BASCULE AVEC LA DATE REELLE
+   La vraie cle (echos_breches_v1), le vrai chemin du jeu
+   (BrechesJeu.victoire puis BrechesJeu.preparer au rechargement),
+   une horloge injectee et le fuseau de Paris en hiver (UTC+1,
+   getTimezoneOffset = -60). On joue en novembre 2026, on recharge
+   le 4 decembre 2026, puis on passe en janvier 2027.
+   ------------------------------------------------------------ */
+
+function testerBasculeReelle(monde, bloc, verifie) {
+  bloc("Breches : bascule avec la date reelle");
+
+  var PARIS = -60;
+  // Une heure LOCALE de Paris (UTC+1 en hiver), en millisecondes UTC.
+  function paris(a, m, j, h, mi) { return Date.UTC(a, m - 1, j, (h || 0) - 1, mi || 0); }
+
+  function mondeReel(stockage, instant, decalage) {
+    var w = monde(stockage);
+    var X = w.ctx;
+    X.MODE_TEST = false;                 // la vraie partie, pas le mode test
+    X.BRECHES_PERMANENTES_ACTIF = true;
+    w.instant = instant;
+    X.BrechesJeu.pourTests.reglerHorloge(function () { return w.instant; },
+                                         function () { return decalage === undefined ? PARIS : decalage; });
+    return w;
+  }
+  function lue(w) { return w.stockage.echos_breches_v1 ? JSON.parse(w.stockage.echos_breches_v1) : null; }
+  function copie(st) { return JSON.parse(JSON.stringify(st)); }
+  // Une victoire par le chemin du jeu, au jour de l'horloge.
+  function gagnerIci(w, areneId, categorie) {
+    var X = w.ctx;
+    return X.BrechesJeu.victoire({ fictif: true, breche: { areneId: areneId, categorie: categorie,
+                                                           jour: X.BrechesJeu.aujourdhui() } });
+  }
+
+  // --- Novembre : une partie avec des Echos, une breche possedee, deux en cours ---
+  var wn = mondeReel({}, paris(2026, 11, 10, 20));
+  var Xn = wn.ctx;
+  Xn.chargerJoueur();
+  Xn.ajouterAlaCollection("peng", 12);
+  Xn.ajouterAlaCollection("hinezumi", 8);
+  Xn.sauverJoueur();
+  var joueurNov = wn.stockage.echos_joueur_v5;
+
+  verifie("cle et mode : hors mode test, la vraie cle echos_breches_v1",
+          Xn.BrechesJeu.actif() && Xn.BrechesJeu.cle() === "echos_breches_v1" && Xn.CLE_BRECHES === "echos_breches_v1");
+
+  for (var i = 0; i < 7; i++) {                       // way/A : du 10 au 16 novembre, possedee
+    wn.instant = paris(2026, 11, 10 + i, 20);
+    gagnerIci(wn, "way/A", "temple");
+  }
+  wn.instant = paris(2026, 11, 28, 18);               // way/B : 28 et 29 novembre
+  gagnerIci(wn, "way/B", "parc");
+  wn.instant = paris(2026, 11, 29, 18);
+  gagnerIci(wn, "way/B", "parc");
+  wn.instant = paris(2026, 11, 30, 23, 30);           // node/C : le 30 novembre a 23 h 30
+  gagnerIci(wn, "node/C", "metro");
+
+  var nov = lue(wn);
+  verifie("fin novembre : saison 2026-11, 3 breches dont 1 possedee, 2 en cours, 10 victoires au journal",
+          nov && nov.saison === "2026-11" && nov.breches.length === 3 && Xn.compterPossedees(nov) === 1 &&
+          Xn.compterActives(nov.breches, Xn.BrechesJeu.aujourdhui()) === 2 && nov.journal.length === 10 &&
+          nov.trophees.length === 10, nov && JSON.stringify(nov).slice(0, 200));
+
+  // --- Rechargement le 4 decembre 2026 (une nouvelle page, le stockage de novembre) ---
+  var stNov = copie(wn.stockage);
+  var wd = mondeReel(copie(stNov), paris(2026, 12, 4, 10));
+  var Xd = wd.ctx;
+  var dd = Xd.BrechesJeu.preparer();
+  var dec = lue(wd);
+  verifie("4 decembre : la saison passe a 2026-12 (en memoire ET sur le disque)",
+          dd && dd.saison === "2026-12" && dec && dec.saison === "2026-12", dd && dd.saison);
+  verifie("4 decembre : plus aucune breche, compteur du mois a 0, plus aucune en cours",
+          dec.breches.length === 0 && Xd.compterPossedees(dec) === 0 &&
+          Xd.compterActives(dec.breches, Xd.BrechesJeu.aujourdhui()) === 0);
+  verifie("4 decembre : l'ancienne breche possedee repart de zero (cran 0, pas possedee)",
+          (function () {
+            var b = Xd.brecheDeLArene(dd, "way/A", "temple");
+            return b.cran === 0 && b.possedee === false && b.saison === "2026-12";
+          })());
+  verifie("4 decembre : le journal (historique) est garde tel quel",
+          JSON.stringify(dec.journal) === JSON.stringify(nov.journal) && dec.journal.length === 10);
+  verifie("4 decembre : tous les trophees de novembre sont gardes, plus le trophee de saison",
+          nov.trophees.every(function (t) { return dec.trophees.some(function (u) { return JSON.stringify(u) === JSON.stringify(t); }); }) &&
+          dec.trophees.length === 11 &&
+          JSON.stringify(dec.trophees[10]) === JSON.stringify({ id: "saison/2026-11", type: "saison", saison: "2026-11", possedees: 1 }),
+          JSON.stringify(dec.trophees[dec.trophees.length - 1]));
+  verifie("4 decembre : le bilan de novembre rejoint les saisons passees (way/A, possedee le 16)",
+          dec.saisons_passees.length === 1 && dec.saisons_passees[0].saison === "2026-11" &&
+          dec.saisons_passees[0].possedees === 1 && dec.saisons_passees[0].breches[0].arene_id === "way/A" &&
+          dec.saisons_passees[0].breches[0].jour_possession === Xd.jourDeLaDate(2026, 11, 16),
+          JSON.stringify(dec.saisons_passees));
+  verifie("4 decembre : les Echos (echos_joueur_v5) sont intacts, octet pour octet",
+          wd.stockage.echos_joueur_v5 === joueurNov && joueurNov.length > 50 &&
+          (function () { Xd.chargerJoueur(); return !!Xd.collection.peng && !!Xd.collection.hinezumi; })());
+  verifie("4 decembre : aucune autre cle n'apparait (ni test, ni poches)",
+          Object.keys(wd.stockage).sort().join(",") === ["echos_breches_v1", "echos_joueur_v5"].join(","),
+          Object.keys(wd.stockage).join(","));
+
+  var avantRecharge = wd.stockage.echos_breches_v1;
+  var wd2 = mondeReel(copie(wd.stockage), paris(2026, 12, 4, 18));
+  wd2.ctx.BrechesJeu.preparer();
+  verifie("recharger encore le meme mois ne rebascule pas (rien de reecrit, pas de second trophee)",
+          wd2.stockage.echos_breches_v1 === avantRecharge);
+
+  var dec1 = gagnerIci(wd2, "way/A", "temple");
+  verifie("en decembre, la meme arene se rejoue : jour 1 du cycle, avec le boss A de decembre",
+          dec1.length === 2 && (function () {
+            var d = lue(wd2), b = d.breches[0];
+            return d.breches.length === 1 && b.arene_id === "way/A" && b.cran === 1 && b.saison === "2026-12" &&
+                   d.journal[d.journal.length - 1].espece === wd2.ctx.SAISONS_BRECHES[1].familles.temple.a;
+          })());
+
+  // --- Minuit a Paris : la bascule a l'heure LOCALE ---
+  var wm = mondeReel(copie(stNov), paris(2026, 11, 30, 23, 59));
+  var avant = wm.ctx.BrechesJeu.preparer().saison;
+  wm.instant = paris(2026, 12, 1, 0, 0);
+  var apres = wm.ctx.BrechesJeu.preparer().saison;
+  verifie("30 novembre 23 h 59 a Paris : encore novembre ; minuit : decembre, sans recharger la page",
+          avant === "2026-11" && apres === "2026-12" && lue(wm).saison === "2026-12", avant + " -> " + apres);
+  var wt = mondeReel(copie(stNov), Date.UTC(2026, 10, 30, 15, 59), -480);
+  var avantT = wt.ctx.BrechesJeu.preparer().saison;
+  wt.instant = Date.UTC(2026, 10, 30, 16, 0);
+  verifie("le meme passage suit le fuseau du telephone (Taipei : minuit = 16 h UTC)",
+          avantT === "2026-11" && wt.ctx.BrechesJeu.preparer().saison === "2026-12");
+
+  // Un combat commence le 30 novembre, gagne apres minuit : refuse, sans rien abimer.
+  var wc = mondeReel(copie(stNov), paris(2026, 11, 30, 23, 50));
+  var jourCombat = wc.ctx.BrechesJeu.aujourdhui();
+  wc.instant = paris(2026, 12, 1, 0, 10);
+  var lignesCombat = wc.ctx.BrechesJeu.victoire({ fictif: true, breche: { areneId: "way/B", categorie: "parc", jour: jourCombat } });
+  var dc = lue(wc);
+  verifie("combat a cheval sur la fin du mois : victoire non inscrite, saison basculee proprement",
+          lignesCombat.length === 0 && dc.saison === "2026-12" && dc.breches.length === 0 && dc.journal.length === 10);
+
+  // --- Decembre vers janvier 2027 : le changement d'annee, et un mois sans saison ecrite ---
+  var Xa = wd2.ctx;
+  verifie("calendrier : le 31 decembre est 2026-12, le lendemain 2027-01",
+          Xa.moisDuJour(Xa.jourDeLaDate(2026, 12, 31)) === "2026-12" &&
+          Xa.moisDuJour(Xa.jourDeLaDate(2026, 12, 31) + 1) === "2027-01" &&
+          Xa.premierJourDuMoisSuivant(Xa.jourDeLaDate(2026, 12, 15)) === Xa.jourDeLaDate(2027, 1, 1));
+  var stDec = copie(wd2.stockage);
+  for (var k = 0; k < 6; k++) {                        // way/A possedee en decembre aussi
+    wd2.instant = paris(2026, 12, 5 + k, 12);
+    gagnerIci(wd2, "way/A", "temple");
+  }
+  verifie("decembre : way/A possedee (pour preparer janvier)", wd2.ctx.compterPossedees(lue(wd2)) === 1);
+  var wj = mondeReel(copie(wd2.stockage), paris(2027, 1, 3, 9));
+  var dj = null, errJ = null;
+  try { dj = wj.ctx.BrechesJeu.preparer(); } catch (e) { errJ = e; }
+  var jan = lue(wj);
+  verifie("3 janvier 2027 : saison 2027-01, breches a zero, sans exception",
+          errJ === null && dj && dj.saison === "2027-01" && jan.saison === "2027-01" && jan.breches.length === 0,
+          String(errJ));
+  verifie("3 janvier 2027 : deux trophees de saison (2026-11 et 2026-12), deux bilans passes, journal garde",
+          jan.trophees.filter(function (t) { return t.type === "saison"; }).map(function (t) { return t.id; }).join(",") ===
+            "saison/2026-11,saison/2026-12" &&
+          jan.saisons_passees.map(function (b) { return b.saison; }).join(",") === "2026-11,2026-12" &&
+          jan.journal.length === 17);
+  verifie("3 janvier 2027 : les Echos sont toujours intacts", wj.stockage.echos_joueur_v5 === joueurNov);
+
+  var S = wj.ctx.SAISONS_BRECHES;
+  var sJan = wj.ctx.saisonDuMois("2027-01", S), sFev = wj.ctx.saisonDuMois("2027-02", S);
+  verifie("janvier 2027 n'est pas ecrit dans js/saisons.js : repli sur une saison existante, a tour de role",
+          !S.some(function (s) { return s.mois === "2027-01"; }) && S.indexOf(sJan) !== -1 && S.indexOf(sFev) !== -1 &&
+          sJan !== sFev && wj.ctx.saisonDuMois("2027-01", S) === sJan);
+  verifie("janvier 2027 (repli) : on peut ouvrir et gagner une breche, avec le boss A du mois de repli",
+          (function () {
+            var l = gagnerIci(wj, "way/A", "temple"), d = lue(wj);
+            return l.length === 2 && d.breches.length === 1 && d.breches[0].saison === "2027-01" &&
+                   d.journal[d.journal.length - 1].espece === sJan.familles.temple.a;
+          })());
+
+  // Le repli prudent quand les donnees des saisons manquent : pas de breche, jamais d'exception.
+  function sansPlantage(abimer) {
+    var w = mondeReel(copie(stDec), paris(2027, 1, 3, 9));
+    abimer(w.ctx);
+    var arene = { id: "way/A", lat: 0, lon: 0, nom: "x", categorie: "temple", niveau: 3 };
+    try {
+      var d = w.ctx.BrechesJeu.preparer();
+      var info = w.ctx.BrechesJeu.infoArene(arene);
+      var proche = w.ctx.BrechesJeu.surDonjonProche(arene);
+      var l = gagnerIci(w, "way/A", "temple");
+      return d.saison === "2027-01" && info === null && proche === arene && l.length === 0 &&
+             lue(w).breches.length === 0 && w.ctx.BrechesJeu.noteHud(arene) === "";
+    } catch (e) { return false; }
+  }
+  verifie("fichier des saisons vide : la saison bascule, aucune breche, aucune exception",
+          sansPlantage(function (X) { X.SAISONS_BRECHES.length = 0; }));
+  verifie("saison de repli abimee (null) : aucune breche, aucune exception",
+          sansPlantage(function (X) { for (var q = 0; q < X.SAISONS_BRECHES.length; q++) X.SAISONS_BRECHES[q] = null; }));
+  verifie("saison sans la famille du lieu : pas de breche pour ce lieu, aucune exception",
+          sansPlantage(function (X) { X.SAISONS_BRECHES.forEach(function (s) { delete s.familles.temple; }); }));
+
+  // Les breches d'essai du mode test ne passent pas par estAreneBreche :
+  // sans trio, elles doivent aussi rester fermees.
+  verifie("mode test, saisons vides : la breche d'essai reste fermee, aucune exception",
+          (function () {
+            var w = monde({});
+            var X = w.ctx;
+            X.MODE_TEST = true;
+            X.ModeTest.reglages.breches = true;
+            X.BrechesJeu.pourTests.reglerHorloge(function () { return paris(2027, 1, 3, 9); }, function () { return PARIS; });
+            var essai = { id: "test/breche/1", fictif: true, brecheEssai: 1, lat: 0, lon: 0, nom: "x", categorie: "temple", niveau: 3 };
+            var avecSaisons = X.BrechesJeu.infoArene(essai);
+            X.SAISONS_BRECHES.length = 0;
+            try {
+              return !!avecSaisons && X.BrechesJeu.infoArene(essai) === null &&
+                     X.BrechesJeu.surDonjonProche(essai) === essai;
+            } catch (e) { return false; }
+          })());
 }
 
 
