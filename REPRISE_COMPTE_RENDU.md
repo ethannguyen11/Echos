@@ -370,6 +370,12 @@ change pas la sauvegarde (testé automatiquement).
 
 ### Vérification iPhone : le curseur « Vitesse du texte »
 
+**Mise à jour du 5 décembre** : les valeurs choisies (1600 / 1200) sont
+dans `config.js`, et **le curseur a été retiré** du panneau du mode test.
+La procédure ci-dessous est gardée pour mémoire. Ce qui reste à vérifier :
+un combat à plusieurs lit chaque ligne environ 1,5 s, et toucher l'écran
+accélère toujours.
+
 1. Recharge la page (en vidant le cache si besoin). Panneau du mode test :
    sous « Adversaires », une ligne « Vitesse du texte », la valeur
    « 1600 ms / ligne · 1200 ms adverse », puis un curseur sur toute la

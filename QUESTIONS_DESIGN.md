@@ -89,9 +89,7 @@ Déjà tranchée, donc retirée : T6, le « glyphe visé » du banc (fait le
     - Conseil : garder jusqu'au conseil 21, puis ajuster en jouant.
 23. **Quel rythme pour le texte du combat à plusieurs ?** [N] — **TRANCHÉE le 5 décembre 2026**
     - Décision : 1600 ms par ligne (`COMBAT3_DELAI_LIGNE_MS`) et 1200 ms avant chaque action adverse (`COMBAT3_DELAI_ADVERSE`), choisis au curseur sur iPhone et reportés dans `config.js`.
-24. **La pause adverse doit-elle suivre le curseur ?** [N]
-    - Prudent : oui, dans la même proportion (0,75 × le délai par ligne).
-    - Conseil : garder. Un seul curseur suffit pour trouver le rythme ; on séparera les deux si la pause te semble mal réglée à toutes les vitesses.
+24. **La pause adverse doit-elle suivre le curseur ?** [N] — **SANS OBJET** : le curseur a été retiré du mode test une fois les valeurs choisies (5 décembre 2026).
 25. **L'ancien écran de combat (`js/combat.js`, 900 ms par ligne) doit-il aussi ralentir ?** [N]
     - Prudent : il n'a pas été touché. Il est encore celui du vrai jeu tant que `COMBAT_MULTI_ACTIF = false`.
     - Conseil : oui, s'il reste l'écran du vrai jeu. Il suffit de changer `DELAI_JOURNAL` dans `config.js`, sans toucher `combat.js`.
