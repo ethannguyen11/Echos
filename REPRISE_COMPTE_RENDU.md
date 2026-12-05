@@ -344,6 +344,8 @@ change pas la sauvegarde (testé automatiquement).
 - `COMBAT3_DELAI_LIGNE_MS` = 1200 et `COMBAT3_DELAI_ADVERSE` = 900. Les
   raisons sont en commentaire dans `config.js` : une ligne fait 6 à 10 mots,
   soit 1,5 à 2,5 s de lecture.
+  **Mis à jour le même jour : 1600 et 1200**, les valeurs qu'Ethan a
+  trouvées au curseur sur iPhone (la proportion 0,75 ne change pas).
 - `js/ecran3.js` ne lit plus `DELAI_JOURNAL`. Il passe par
   `Ecran3.delais()`, qui prend la valeur de `config.js` ou celle du curseur
   du mode test, relue à chaque ligne.
@@ -370,11 +372,11 @@ change pas la sauvegarde (testé automatiquement).
 
 1. Recharge la page (en vidant le cache si besoin). Panneau du mode test :
    sous « Adversaires », une ligne « Vitesse du texte », la valeur
-   « 1200 ms / ligne · 900 ms adverse », puis un curseur sur toute la
+   « 1600 ms / ligne · 1200 ms adverse », puis un curseur sur toute la
    largeur.
 2. « Combat à plusieurs : Oui », « Adversaires : 3 », puis « Approcher ».
-   Ne touche rien et lis : chaque ligne reste un peu plus d'une seconde, et
-   chaque adversaire attend environ 2 s avant d'agir.
+   Ne touche rien et lis : chaque ligne reste environ 1,5 s, et
+   chaque adversaire attend un peu moins de 3 s avant d'agir.
 3. Pendant que le texte défile, **touche l'écran** en dehors des boutons :
    la ligne suivante arrive tout de suite. Un seul toucher ne doit jamais
    sauter deux lignes.
@@ -388,6 +390,6 @@ change pas la sauvegarde (testé automatiquement).
 7. Cherche la valeur où tu lis chaque ligne **sans avoir besoin de
    toucher** pour avancer, ni attendre trop longtemps. **Envoie-la-moi** : je
    la reporterai dans `COMBAT3_DELAI_LIGNE_MS`.
-8. Recharge la page : le curseur revient à 1200, car rien n'est sauvegardé.
+8. Recharge la page : le curseur revient à 1600, car rien n'est sauvegardé.
 9. « Combat à plusieurs : Non » : l'ancien écran garde son rythme de
    900 ms. C'est voulu, voir plus haut.

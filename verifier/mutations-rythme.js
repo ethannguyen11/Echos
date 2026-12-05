@@ -21,10 +21,10 @@ var RACINE = path.join(__dirname, "..");
 
 var MUTATIONS = [
   // --- Les valeurs de config.js ---
-  { fichier: "js/config.js", quoi: "le delai par ligne reste a 900",
-    avant: "var COMBAT3_DELAI_LIGNE_MS  = 1200;", apres: "var COMBAT3_DELAI_LIGNE_MS  = 900;" },
-  { fichier: "js/config.js", quoi: "la pause adverse reste a 500",
-    avant: "var COMBAT3_DELAI_ADVERSE   = 900;", apres: "var COMBAT3_DELAI_ADVERSE   = 500;" },
+  { fichier: "js/config.js", quoi: "le delai par ligne reste a 1200",
+    avant: "var COMBAT3_DELAI_LIGNE_MS  = 1600;", apres: "var COMBAT3_DELAI_LIGNE_MS  = 1200;" },
+  { fichier: "js/config.js", quoi: "la pause adverse reste a 900",
+    avant: "var COMBAT3_DELAI_ADVERSE   = 1200;", apres: "var COMBAT3_DELAI_ADVERSE   = 900;" },
   { fichier: "js/config.js", quoi: "le minimum du curseur a 100",
     avant: "var COMBAT3_DELAI_LIGNE_MIN = 400;", apres: "var COMBAT3_DELAI_LIGNE_MIN = 100;" },
   { fichier: "js/config.js", quoi: "le maximum du curseur a 2000",

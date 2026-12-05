@@ -162,10 +162,10 @@ function tester(monde, bloc, verifie, source) {
   // --- Les valeurs de config.js ---
   bloc("Rythme : les valeurs de depart");
   X = monde({ panneau: false }).ctx;
-  verifie("COMBAT3_DELAI_LIGNE_MS vaut 1200 et COMBAT3_DELAI_ADVERSE 900",
-          X.COMBAT3_DELAI_LIGNE_MS === 1200 && X.COMBAT3_DELAI_ADVERSE === 900,
+  verifie("COMBAT3_DELAI_LIGNE_MS vaut 1600 et COMBAT3_DELAI_ADVERSE 1200 (choisis sur iPhone)",
+          X.COMBAT3_DELAI_LIGNE_MS === 1600 && X.COMBAT3_DELAI_ADVERSE === 1200,
           X.COMBAT3_DELAI_LIGNE_MS + " / " + X.COMBAT3_DELAI_ADVERSE);
-  verifie("le curseur va de 400 a 3000 ms par pas de 100, et 1200 tombe sur le pas",
+  verifie("le curseur va de 400 a 3000 ms par pas de 100, et 1600 tombe sur le pas",
           X.COMBAT3_DELAI_LIGNE_MIN === 400 && X.COMBAT3_DELAI_LIGNE_MAX === 3000 &&
           X.COMBAT3_DELAI_LIGNE_PAS === 100 && X.COMBAT3_DELAI_LIGNE_MS % X.COMBAT3_DELAI_LIGNE_PAS === 0,
           [X.COMBAT3_DELAI_LIGNE_MIN, X.COMBAT3_DELAI_LIGNE_MAX, X.COMBAT3_DELAI_LIGNE_PAS].join(","));
@@ -183,8 +183,8 @@ function tester(monde, bloc, verifie, source) {
   bloc("Rythme : Ecran3.delais()");
   X = monde({ panneau: false }).ctx;
   var d0 = X.Ecran3.delais();
-  verifie("sans panneau : les valeurs de config.js (1200 / 900)",
-          d0.ligne === 1200 && d0.adverse === 900, JSON.stringify(d0));
+  verifie("sans panneau : les valeurs de config.js (1600 / 1200)",
+          d0.ligne === 1600 && d0.adverse === 1200, JSON.stringify(d0));
   X.ModeTest.reglages.vitesseTexte = 2000;
   var d1 = X.Ecran3.delais();
   verifie("curseur a 2000 : 2000 par ligne, et la pause adverse suit la proportion (1500)",
@@ -196,14 +196,14 @@ function tester(monde, bloc, verifie, source) {
   X.MODE_TEST = false;
   var d3 = X.Ecran3.delais();
   verifie("mode test eteint : le curseur ne compte plus, retour a config.js",
-          d3.ligne === 1200 && d3.adverse === 900 && X.ModeTest.vitesseTexte() === null, JSON.stringify(d3));
+          d3.ligne === 1600 && d3.adverse === 1200 && X.ModeTest.vitesseTexte() === null, JSON.stringify(d3));
   X.MODE_TEST = true;
   var mauvais = [0, -300, NaN, Infinity, "1500"].map(function (v) {
     X.ModeTest.reglages.vitesseTexte = v;
     return X.Ecran3.delais().ligne;
   });
   verifie("une valeur absurde du curseur (0, negative, NaN, infinie, texte) retombe sur config.js",
-          mauvais.every(function (v) { return v === 1200; }), mauvais.join(","));
+          mauvais.every(function (v) { return v === 1600; }), mauvais.join(","));
   X.COMBAT3_DELAI_LIGNE_MS = 1000;
   X.COMBAT3_DELAI_ADVERSE = 400;
   X.ModeTest.reglages.vitesseTexte = null;
@@ -220,11 +220,11 @@ function tester(monde, bloc, verifie, source) {
           /<div id="mode-test"[\s\S]*id="mt-vitesse-texte"[\s\S]*<\/div>/.test(source("index.html")) &&
           /<input type="range" id="mt-vitesse-texte">/.test(source("index.html")));
   verifie("bornes, pas et position de depart viennent de config.js",
-          c.min === "400" && c.max === "3000" && c.step === "100" && c.value === "1200",
+          c.min === "400" && c.max === "3000" && c.step === "100" && c.value === "1600",
           [c.min, c.max, c.step, c.value].join(","));
   verifie("le libelle dit la vitesse et la valeur (ligne et pause adverse)",
           S["mt-vitesse-texte-titre"].textContent === "Vitesse du texte" &&
-          S["mt-vitesse-texte-val"].textContent === "1200 ms / ligne · 900 ms adverse",
+          S["mt-vitesse-texte-val"].textContent === "1600 ms / ligne · 1200 ms adverse",
           S["mt-vitesse-texte-titre"].textContent + " | " + S["mt-vitesse-texte-val"].textContent);
   glisser(m, 1800);
   verifie("glisser a 1800 : reglage, libelle et delais du combat suivent",
@@ -240,8 +240,8 @@ function tester(monde, bloc, verifie, source) {
   var haut = X.ModeTest.vitesseTexte();
   glisser(m, "abc");
   var nimp = X.ModeTest.vitesseTexte();
-  verifie("valeur arrondie au pas (1234 -> 1200), bornee (50 -> 400, 9000 -> 3000), absurde -> 1200",
-          arrondi === 1200 && bas === 400 && haut === 3000 && nimp === 1200,
+  verifie("valeur arrondie au pas (1234 -> 1200), bornee (50 -> 400, 9000 -> 3000), absurde -> 1600",
+          arrondi === 1200 && bas === 400 && haut === 3000 && nimp === 1600,
           [arrondi, bas, haut, nimp].join(","));
   glisser(m, 9000);
   verifie("le curseur affiche la valeur bornee, pas celle demandee",
@@ -258,14 +258,14 @@ function tester(monde, bloc, verifie, source) {
           S["mt-vitesse-texte-titre"].textContent + " | " + S["mt-vitesse-texte-val"].textContent);
   var m2 = monde();
   verifie("au rechargement, le curseur repart de config.js (rien n'est garde)",
-          m2.ctx.ModeTest.vitesseTexte() === 1200 && m2.statiques["mt-vitesse-texte"].value === "1200");
+          m2.ctx.ModeTest.vitesseTexte() === 1600 && m2.statiques["mt-vitesse-texte"].value === "1600");
 
   // --- Le rythme dans un vrai combat ---
   bloc("Rythme : dans le combat a plusieurs");
   m = monde();
   var intro = dureeIntro(m);
-  verifie("au depart, une ligne reste 1200 ms avant la suivante",
-          intro === 1200, intro + " ms");
+  verifie("au depart, une ligne reste 1600 ms avant la suivante",
+          intro === 1600, intro + " ms");
   m = monde();
   glisser(m, 2500);
   intro = dureeIntro(m);
@@ -277,8 +277,8 @@ function tester(monde, bloc, verifie, source) {
 
   m = monde();
   var p = pauseAdverse(m);
-  verifie("l'adversaire joue apres la ligne (1200) puis sa pause (900) : 2100 ms",
-          p === 2100, p + " ms");
+  verifie("l'adversaire joue apres la ligne (1600) puis sa pause (1200) : 2800 ms",
+          p === 2800, p + " ms");
   m = monde();
   p = pauseAdverse(m, function () { glisser(m, 2000); });
   verifie("curseur bouge PENDANT le combat (2000) : la pause devient 2000 + 1500 = 3500 ms",
