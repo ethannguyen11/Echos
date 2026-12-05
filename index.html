@@ -207,6 +207,9 @@
      au-dessus, qui sert. Les cartes, l'ordre des tours et les
      commandes sont fabriques par le JS a chaque rencontre. -->
 <div id="combat3">
+  <!-- Le fond du lieu (js/fonds.js), sous tout le reste. Vide et
+       cache si le lieu n'a pas de fond ou si l'image echoue. -->
+  <div id="c3-fond" aria-hidden="true"></div>
   <div id="c3-lieu"></div>
   <div id="c3-adversaires"></div>
   <div id="c3-ordre"></div>
@@ -327,6 +330,7 @@
 <script src="js/aide.js"></script>
 <script src="js/rendu3d.js"></script>
 <script src="js/modetest.js"></script>
+<script src="js/fonds.js"></script>
 <script src="js/ecran3.js"></script>
 <script src="js/brechesjeu.js"></script>
 <script src="js/journal.js"></script>

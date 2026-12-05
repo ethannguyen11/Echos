@@ -135,6 +135,8 @@ function mettreAJourHud(lat, lon) {
      apparaitra du premier coup. prechargerEspece() ne telecharge
      qu'une fois par espece. */
   prechargerEspece(donjonProche.espece);
+  // Les quatre fonds de l'ecran a plusieurs, une fois (js/fonds.js).
+  if (typeof Fonds !== "undefined") Fonds.precharger();
 
   if (distanceProche > DISTANCE_ENTREE) {
     texte.innerHTML = "<b>" + donjonProche.nom + "</b><br>" + Math.round(distanceProche) + " m";

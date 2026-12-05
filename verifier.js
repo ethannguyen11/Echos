@@ -39,6 +39,7 @@ var FICHIERS = [
   "js/aide.js",
   "js/rendu3d.js",
   "js/modetest.js",
+  "js/fonds.js",
   "js/ecran3.js",
   "js/brechesjeu.js",
   "js/journal.js",
