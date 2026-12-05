@@ -74,7 +74,8 @@ FICHIERS.concat(["verifier/tests.js", "verifier/parcours.js", "verifier/breches.
                  "verifier/mutations-breches.js", "verifier/trace.js",
                  "verifier/mutations-trace.js", "verifier/journal.js",
                  "verifier/mutations-journal.js", "verifier/rythme.js",
-                 "verifier/mutations-rythme.js"]).forEach(function (f) {
+                 "verifier/mutations-rythme.js", "verifier/fonds.js",
+                 "verifier/mutations-fonds.js", "outils/fonds.js"]).forEach(function (f) {
   try {
     new vm.Script(lire(f), { filename: f });
     ligne(true, f);
@@ -528,6 +529,32 @@ try {
   });
 } catch (e) {
   ligne(false, "les tests du rythme n'ont pas pu aller au bout", e.message);
+}
+
+
+/* ------------------------------------------------------------
+   11. LES FONDS DE COMBAT
+   verifier/fonds.js : les fichiers de assets/decors/, les palettes
+   d'Oubli, la pose et le repli, l'ecran a plusieurs, l'apercu du
+   mode test. La preuve que ces tests savent echouer :
+   node verifier/mutations-fonds.js
+   ------------------------------------------------------------ */
+
+titre("11. Fonds de combat");
+
+try {
+  var testsFonds = require("./verifier/fonds.js").lancerTestsFonds();
+  var sectionFonds = "";
+
+  testsFonds.forEach(function (r) {
+    if (r.section !== sectionFonds) {
+      sectionFonds = r.section;
+      console.log(GRIS + "  [" + sectionFonds + "]" + NORMAL);
+    }
+    ligne(r.ok, r.quoi, r.detail);
+  });
+} catch (e) {
+  ligne(false, "les tests des fonds n'ont pas pu aller au bout", e.message);
 }
 
 
