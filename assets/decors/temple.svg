@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" shape-rendering="crispEdges">
+<title>Temple</title>
+<rect x="0" y="0" width="320" height="148" fill="#f3d9a8"/>
+<polygon points="0,148 0,104 48,76 96,112 136,96 184,120 240,84 288,108 320,96 320,148" fill="#d9b98a"/>
+<polygon points="72,60 96,52 224,52 248,60 240,68 80,68" fill="#3b3a4a"/>
+<polygon points="92,52 116,36 204,36 228,52" fill="#46455a"/>
+<polygon points="64,52 76,60 72,64" fill="#3b3a4a"/>
+<polygon points="256,52 244,60 248,64" fill="#3b3a4a"/>
+<rect x="84" y="68" width="152" height="8" fill="#b8322a"/>
+<rect x="96" y="76" width="128" height="64" fill="#7a2a24"/>
+<rect x="96" y="76" width="12" height="72" fill="#c8392c"/>
+<rect x="132" y="76" width="12" height="72" fill="#c8392c"/>
+<rect x="176" y="76" width="12" height="72" fill="#c8392c"/>
+<rect x="212" y="76" width="12" height="72" fill="#c8392c"/>
+<rect x="84" y="140" width="152" height="8" fill="#8d877c"/>
+<rect x="0" y="148" width="320" height="92" fill="#b9b3a6"/>
+<rect x="0" y="164" width="320" height="4" fill="#a59f93"/>
+<rect x="0" y="184" width="320" height="4" fill="#a59f93"/>
+<rect x="0" y="204" width="320" height="4" fill="#a59f93"/>
+<rect x="0" y="224" width="320" height="4" fill="#a59f93"/>
+<rect x="40" y="148" width="4" height="92" fill="#aaa498"/>
+<rect x="120" y="148" width="4" height="92" fill="#aaa498"/>
+<rect x="200" y="148" width="4" height="92" fill="#aaa498"/>
+<rect x="280" y="148" width="4" height="92" fill="#aaa498"/>
+<rect x="20" y="112" width="16" height="36" fill="#8d877c"/>
+<rect x="16" y="104" width="24" height="8" fill="#6f6a61"/>
+<rect x="284" y="112" width="16" height="36" fill="#8d877c"/>
+<rect x="280" y="104" width="24" height="8" fill="#6f6a61"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" shape-rendering="crispEdges">
+<title>Monument</title>
+<rect x="0" y="0" width="320" height="156" fill="#cfe4f2"/>
+<rect x="40" y="24" width="32" height="8" fill="#ffffff"/>
+<rect x="248" y="40" width="36" height="8" fill="#ffffff"/>
+<rect x="0" y="128" width="36" height="28" fill="#b3c6d3"/>
+<rect x="36" y="116" width="28" height="40" fill="#a9bdcb"/>
+<rect x="64" y="132" width="40" height="24" fill="#b3c6d3"/>
+<rect x="216" y="124" width="36" height="32" fill="#b3c6d3"/>
+<rect x="252" y="112" width="28" height="44" fill="#a9bdcb"/>
+<rect x="280" y="132" width="40" height="24" fill="#b3c6d3"/>
+<rect x="132" y="136" width="56" height="20" fill="#7d7f8c"/>
+<rect x="144" y="64" width="32" height="72" fill="#8e909e"/>
+<rect x="148" y="64" width="8" height="72" fill="#a2a4b1"/>
+<rect x="140" y="56" width="40" height="8" fill="#7d7f8c"/>
+<polygon points="148,56 160,8 172,56" fill="#8e909e"/>
+<rect x="0" y="156" width="320" height="84" fill="#ddd2bd"/>
+<rect x="0" y="172" width="320" height="4" fill="#cbbfa8"/>
+<rect x="0" y="192" width="320" height="4" fill="#cbbfa8"/>
+<rect x="0" y="212" width="320" height="4" fill="#cbbfa8"/>
+<rect x="0" y="232" width="320" height="4" fill="#cbbfa8"/>
+<rect x="20" y="156" width="4" height="84" fill="#cbbfa8"/>
+<rect x="40" y="156" width="4" height="84" fill="#cbbfa8"/>
+<rect x="100" y="156" width="4" height="84" fill="#cbbfa8"/>
+<rect x="120" y="156" width="4" height="84" fill="#cbbfa8"/>
+<rect x="180" y="156" width="4" height="84" fill="#cbbfa8"/>
+<rect x="200" y="156" width="4" height="84" fill="#cbbfa8"/>
+<rect x="260" y="156" width="4" height="84" fill="#cbbfa8"/>
+<rect x="280" y="156" width="4" height="84" fill="#cbbfa8"/>
+</svg>
