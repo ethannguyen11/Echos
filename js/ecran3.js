@@ -144,6 +144,9 @@ function demarrer(donjon, preemptif) {
   construire();
   dessinerJournal();
   majAffichage();
+  // Le fond du lieu, terni selon l'Oubli (js/fonds.js). Sans fond ou
+  // si l'image echoue, l'ecran reste celui d'avant.
+  if (typeof Fonds !== "undefined") Fonds.poserCombat(elem("c3-fond"), donjon, malus);
   elem("combat3").classList.add("actif");
 
   var esp = ESPECES[donjon.espece];
@@ -861,6 +864,7 @@ function sortir() {
   if (etat.attente) clearTimeout(etat.attente);
   fermerAptitudes();
   elem("combat3").classList.remove("actif");
+  if (typeof Fonds !== "undefined") Fonds.retirer(elem("c3-fond"));
   etat = null;
   if (dernierePosition) mettreAJourHud(dernierePosition[0], dernierePosition[1]);
 }

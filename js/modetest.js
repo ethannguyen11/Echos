@@ -55,7 +55,14 @@ var reglages = {
      rechargement. Les jours simules, eux, sont gardes : voir
      joursSimules() plus bas. */
   breches: false,
-  brecheTerrain: 0
+  brecheTerrain: 0,
+
+  /* Les fonds de combat (js/fonds.js), regles dans l'apercu "Fonds
+     de combat" : le fond du terrain d'essai ("auto" = le type du
+     lieu, "aucun", ou un type de DECORS_3D) et l'etat d'Oubli (une
+     cle de FONDS_OUBLI). Comme le reste, rien n'est enregistre. */
+  fond: "auto",
+  oubli: FOND_OUBLI_DEFAUT
 };
 
 var panneauPret = false;
@@ -210,6 +217,7 @@ function preparerPanneau() {
   preparerBreches();
   preparerBanc();
   preparerTrace();
+  preparerApercuFonds();
 
   boite.classList.add("actif");
   panneauPret = true;
@@ -712,6 +720,104 @@ function preparerTrace() {
 
 
 /* ------------------------------------------------------------
+   L'APERCU DES FONDS DE COMBAT
+
+   Un ecran plein, comme le banc 3D : le fond choisi, terni selon
+   l'etat d'Oubli, avec une fausse carte de monstre et une ligne de
+   journal par-dessus pour juger la lisibilite. Les deux reglages
+   s'appliquent aussi au terrain d'essai (Fonds.choixCombat lit
+   fondTest()). Sans vrai combat, sans rien enregistrer.
+   ------------------------------------------------------------ */
+
+var apercu = { pret: false };
+
+/* Le choix du panneau, lu par js/fonds.js pour le terrain d'essai.
+   null hors mode test. */
+function fondTest() {
+  return actif() ? { fond: reglages.fond, oubli: reglages.oubli } : null;
+}
+
+// Les choix du selecteur : auto, aucun, puis chaque type de lieu.
+function choixFonds() {
+  return ["auto", "aucun"].concat(Object.keys(DECORS_3D));
+}
+
+// Le type montre par l'apercu ("auto" = celui du terrain d'essai).
+function apercuCategorie() {
+  if (reglages.fond === "aucun") return null;
+  if (reglages.fond !== "auto") return reglages.fond;
+  var d = donjonDeTest(0, 0);
+  return d ? d.categorie : null;
+}
+
+function libelleFond(v) {
+  return txt(v === "auto" || v === "aucun" ? "fonds.choix." + v : "fonds.type." + v);
+}
+
+function apercuDessiner() {
+  var i = FONDS_OUBLI_ORDRE.indexOf(reglages.oubli);
+  elem("apercu-fonds-choix").value = reglages.fond;
+  elem("apercu-fonds-oubli").value = String(i);
+  elem("apercu-fonds-oubli-texte").textContent =
+    txt("fonds.oubli", { niveau: txt("fonds.niveau." + reglages.oubli) });
+  var ok = Fonds.poser(elem("apercu-fonds-fond"), apercuCategorie(), reglages.oubli, function () {
+    elem("apercu-fonds-etat").textContent = txt("fonds.echec");
+  });
+  elem("apercu-fonds-etat").textContent = ok ? "" : txt("fonds.absent");
+}
+
+// Le selecteur : une valeur connue, sinon "auto".
+function apercuChoisirFond(v) {
+  reglages.fond = choixFonds().indexOf(v) !== -1 ? v : "auto";
+  apercuDessiner();
+}
+
+// Le curseur : un rang de FONDS_OUBLI_ORDRE, borne.
+function apercuReglerOubli(valeur) {
+  var i = Math.round(Number(valeur));
+  if (!isFinite(i)) i = FONDS_OUBLI_ORDRE.indexOf(FOND_OUBLI_DEFAUT);
+  i = Math.max(0, Math.min(FONDS_OUBLI_ORDRE.length - 1, i));
+  reglages.oubli = FONDS_OUBLI_ORDRE[i];
+  apercuDessiner();
+}
+
+function ouvrirApercuFonds() {
+  if (!actif()) return;
+  elem("apercu-fonds-titre").textContent = txt("fonds.titre");
+  elem("apercu-fonds-choix-texte").textContent = txt("fonds.fond");
+  elem("apercu-fonds-note").textContent = txt("fonds.note");
+  elem("apercu-fonds-nom").textContent = txt("fonds.exemple.nom");
+  elem("apercu-fonds-info").textContent = txt("fonds.exemple.info");
+  elem("apercu-fonds-ligne").textContent = txt("fonds.exemple.ligne");
+  elem("btn-apercu-fonds-fermer").textContent = txt("fonds.fermer");
+  elem("apercu-fonds-choix").innerHTML = choixFonds().map(function (v) {
+    return '<option value="' + v + '">' + libelleFond(v) + '</option>';
+  }).join("");
+  var c = elem("apercu-fonds-oubli");
+  c.min = "0";
+  c.max = String(FONDS_OUBLI_ORDRE.length - 1);
+  c.step = "1";
+  elem("apercu-fonds").classList.add("actif");
+  apercuDessiner();
+}
+
+function fermerApercuFonds() {
+  Fonds.retirer(elem("apercu-fonds-fond"));
+  elem("apercu-fonds").classList.remove("actif");
+}
+
+function preparerApercuFonds() {
+  if (apercu.pret || !actif()) return;
+  elem("btn-apercu-fonds").textContent = txt("fonds.bouton");
+  elem("btn-apercu-fonds").addEventListener("click", ouvrirApercuFonds);
+  elem("btn-apercu-fonds-fermer").addEventListener("click", fermerApercuFonds);
+  elem("apercu-fonds-choix").addEventListener("change", function () { apercuChoisirFond(elem("apercu-fonds-choix").value); });
+  elem("apercu-fonds-oubli").addEventListener("input", function () { apercuReglerOubli(elem("apercu-fonds-oubli").value); });
+  apercu.pret = true;
+}
+
+
+/* ------------------------------------------------------------
    LE BANC 3D
 
    Un ecran pour verifier le rendu 3D sur le telephone, sans lancer
@@ -863,6 +969,8 @@ return {
   actif: actif,
   chapitreForce: chapitreForce,
   combatMulti: combatMulti,
+  fondTest: fondTest,
+  ouvrirApercuFonds: ouvrirApercuFonds,
   donjonDeTest: donjonDeTest,
   preparerPanneau: preparerPanneau,
   joursSimules: joursSimules,

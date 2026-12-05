@@ -64,6 +64,7 @@
   </label>
   <button id="btn-banc-3d" class="mt-bouton">Banc 3D</button>
   <button id="btn-banc-trace" class="mt-bouton">Banc de tracé</button>
+  <button id="btn-apercu-fonds" class="mt-bouton">Fonds de combat</button>
   <!-- Les breches permanentes (js/brechesjeu.js). Les outils ne
        s'affichent que sur "Breches : Oui" ; ils ecrivent sous
        echos_breches_test_v1 et echos_breches_test_jours, jamais
@@ -88,6 +89,33 @@
 <!-- Le banc 3D, ouvert depuis le panneau du mode test, et seulement
      de la. Remplie par js/modetest.js ; le canvas (ou le repli 2D)
      se pose dans #banc-3d-vue. -->
+<!-- L'apercu des fonds de combat (mode test seulement). Textes et
+     options poses par js/modetest.js ; le fond par js/fonds.js. -->
+<div id="apercu-fonds">
+  <div class="mt-titre" id="apercu-fonds-titre"></div>
+  <div id="apercu-fonds-scene">
+    <div id="apercu-fonds-fond" class="fond-boite" aria-hidden="true"></div>
+    <div id="apercu-fonds-cartes">
+      <div class="c3-carte c3-adverse">
+        <div class="c3-visuel"><div class="c3-secours apercu-fonds-secours">?</div></div>
+        <div class="c3-nom" id="apercu-fonds-nom"></div>
+        <div class="c3-info" id="apercu-fonds-info"></div>
+        <div class="c3-jauge"><span style="width: 70%"></span></div>
+      </div>
+    </div>
+    <div id="apercu-fonds-ligne"></div>
+  </div>
+  <div id="apercu-fonds-etat"></div>
+  <label class="trace-reglage"><span id="apercu-fonds-choix-texte"></span>
+    <select id="apercu-fonds-choix"></select>
+  </label>
+  <label class="trace-reglage"><span id="apercu-fonds-oubli-texte"></span>
+    <input type="range" id="apercu-fonds-oubli">
+  </label>
+  <div id="apercu-fonds-note"></div>
+  <button id="btn-apercu-fonds-fermer" class="mt-bouton"></button>
+</div>
+
 <div id="banc-3d">
   <div class="mt-titre">Banc 3D</div>
   <div id="banc-3d-vue"></div>
@@ -207,6 +235,9 @@
      au-dessus, qui sert. Les cartes, l'ordre des tours et les
      commandes sont fabriques par le JS a chaque rencontre. -->
 <div id="combat3">
+  <!-- Le fond du lieu (js/fonds.js), sous tout le reste. Vide et
+       cache si le lieu n'a pas de fond ou si l'image echoue. -->
+  <div id="c3-fond" class="fond-boite" aria-hidden="true"></div>
   <div id="c3-lieu"></div>
   <div id="c3-adversaires"></div>
   <div id="c3-ordre"></div>
@@ -327,6 +358,7 @@
 <script src="js/aide.js"></script>
 <script src="js/rendu3d.js"></script>
 <script src="js/modetest.js"></script>
+<script src="js/fonds.js"></script>
 <script src="js/ecran3.js"></script>
 <script src="js/brechesjeu.js"></script>
 <script src="js/journal.js"></script>

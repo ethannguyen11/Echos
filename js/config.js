@@ -1456,13 +1456,65 @@ var MONSTRES_3D = {
 
 /* LES DECORS DE COMBAT, par type de lieu (les cles de js/lieux.js :
    les musees tombent dans "monument"). modele = un .glb, image =
-   une image de fond ; null = le fond actuel du combat. */
+   une image de fond ; null = le fond actuel du combat.
+
+   image est le fond plat de l'ecran a plusieurs (js/fonds.js) :
+   320 x 240 (4:3), au plus FOND_POIDS_MAX_KO Ko, centre et bas peu
+   charges. Premiere version generee par outils/fonds.js ; pour
+   mettre ton dessin, remplace le fichier (meme nom) ou change le
+   chemin ici (un .png marche aussi). null = pas de fond. */
 var DECORS_3D = {
-  parc:     { modele: null, image: null },
-  temple:   { modele: null, image: null },
-  monument: { modele: null, image: null },
-  metro:    { modele: null, image: null }
+  parc:     { modele: null, image: "assets/decors/parc.svg" },
+  temple:   { modele: null, image: "assets/decors/temple.svg" },
+  monument: { modele: null, image: "assets/decors/monument.svg" },
+  metro:    { modele: null, image: "assets/decors/metro.svg" }
 };
+
+/* LES FONDS DE COMBAT : TAILLE ET POIDS
+
+   FOND_LARGEUR x FOND_HAUTEUR : la resolution des fichiers, agrandie
+   sans lissage (image-rendering: pixelated).
+   FOND_POIDS_MAX_KO : le poids maximal d'un fichier (le verificateur
+   le controle).
+   FOND_HAUTEUR_POURCENT : la part haute de l'ecran couverte par le
+   fond (nom du lieu, adversaires, ordre, equipe). Le journal et les
+   commandes, en dessous, restent sur le fond sombre de toujours. */
+var FOND_LARGEUR          = 320;
+var FOND_HAUTEUR          = 240;
+var FOND_POIDS_MAX_KO     = 40;
+var FOND_HAUTEUR_POURCENT = 62;
+
+/* LES PALETTES D'OUBLI
+
+   Un seul fichier par lieu, en couleurs vives. Plus l'Oubli est
+   fort, plus le fond est froid et terne, par un filtre CSS :
+     saturation  1 = couleurs du fichier, 0 = gris
+     teinte      rotation de teinte, en degres (vers le bleu)
+     luminosite  1 = inchangee
+     brouillard  opacite (0 a 1) d'un voile bleu-gris pose dessus,
+                 de la couleur FOND_BROUILLARD_COULEUR
+
+   Les etats, du plus vif au plus efface :
+     restaure  l'Oubli est vaincu ici : couleurs vives
+     leger     les trois niveaux de poche de POCHES_NIVEAUX et
+     profond   GATE_BREAK (memes noms)
+     critique
+
+   QUEL ETAT POUR QUEL COMBAT (Fonds.niveauOubli, js/fonds.js) : un
+   lieu n'a pas de niveau d'Oubli a lui. On prend celui du gate break
+   (la plus forte poche cassee a portee, retrouvee par son malus dans
+   GATE_BREAK) ; sans gate break, FOND_OUBLI_DEFAUT. "leger" : un
+   lieu ordinaire n'a pas vaincu l'Oubli, mais il n'est pas pris non
+   plus (question de design, voir FONDS_COMPTE_RENDU.md). */
+var FONDS_OUBLI_ORDRE = ["restaure", "leger", "profond", "critique"];
+var FONDS_OUBLI = {
+  restaure: { saturation: 1.1,  teinte: 0,  luminosite: 1.05, brouillard: 0 },
+  leger:    { saturation: 0.75, teinte: 8,  luminosite: 0.95, brouillard: 0.12 },
+  profond:  { saturation: 0.45, teinte: 18, luminosite: 0.85, brouillard: 0.25 },
+  critique: { saturation: 0.15, teinte: 30, luminosite: 0.75, brouillard: 0.4 }
+};
+var FOND_OUBLI_DEFAUT       = "leger";
+var FOND_BROUILLARD_COULEUR = "#8fa3b8";
 
 /* LES CINEMATIQUES D'ATTAQUE : LE FORMAT
 
