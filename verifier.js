@@ -72,7 +72,8 @@ titre("1. Syntaxe des fichiers");
 FICHIERS.concat(["verifier/tests.js", "verifier/parcours.js", "verifier/breches.js",
                  "verifier/mutations-breches.js", "verifier/trace.js",
                  "verifier/mutations-trace.js", "verifier/journal.js",
-                 "verifier/mutations-journal.js"]).forEach(function (f) {
+                 "verifier/mutations-journal.js", "verifier/rythme.js",
+                 "verifier/mutations-rythme.js"]).forEach(function (f) {
   try {
     new vm.Script(lire(f), { filename: f });
     ligne(true, f);
@@ -500,6 +501,32 @@ try {
   });
 } catch (e) {
   ligne(false, "les tests du journal n'ont pas pu aller au bout", e.message);
+}
+
+
+/* ------------------------------------------------------------
+   10. LE RYTHME DU TEXTE EN COMBAT A PLUSIEURS
+   verifier/rythme.js : les delais du journal de js/ecran3.js, le
+   curseur "Vitesse du texte" du mode test, le toucher qui accelere.
+   La preuve que ces tests savent echouer :
+   node verifier/mutations-rythme.js
+   ------------------------------------------------------------ */
+
+titre("10. Rythme du texte en combat");
+
+try {
+  var testsRythme = require("./verifier/rythme.js").lancerTestsRythme();
+  var sectionRythme = "";
+
+  testsRythme.forEach(function (r) {
+    if (r.section !== sectionRythme) {
+      sectionRythme = r.section;
+      console.log(GRIS + "  [" + sectionRythme + "]" + NORMAL);
+    }
+    ligne(r.ok, r.quoi, r.detail);
+  });
+} catch (e) {
+  ligne(false, "les tests du rythme n'ont pas pu aller au bout", e.message);
 }
 
 

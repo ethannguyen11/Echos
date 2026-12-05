@@ -477,7 +477,7 @@ function enchainer() {
   if (a && a.camp === "adverse") {
     etat.phase = "occupe";
     majAffichage();
-    etat.attente = setTimeout(tourAdverse, COMBAT3_DELAI_ADVERSE);
+    etat.attente = setTimeout(tourAdverse, delais().adverse);
     return;
   }
 
@@ -606,7 +606,21 @@ function defilerJournal() {
   while (etat.journal.length > JOURNAL_LIGNES) etat.journal.shift();
   etat.historique.push({ quand: Date.now(), ligne: l });
   dessinerJournal();
-  etat.minuteur = setTimeout(defilerJournal, DELAI_JOURNAL);
+  etat.minuteur = setTimeout(defilerJournal, delais().ligne);
+}
+
+/* Le rythme du journal : les valeurs de config.js, ou celles du
+   curseur "Vitesse du texte" du mode test (lu a chaque ligne, donc
+   un changement s'applique a la ligne suivante, combat en cours).
+   La pause adverse garde la proportion de config.js. */
+function delais() {
+  var ligne = COMBAT3_DELAI_LIGNE_MS;
+  var reglee = typeof ModeTest !== "undefined" && ModeTest.vitesseTexte ? ModeTest.vitesseTexte() : null;
+  if (typeof reglee === "number" && isFinite(reglee) && reglee > 0) ligne = reglee;
+  return {
+    ligne: ligne,
+    adverse: Math.round(ligne * COMBAT3_DELAI_ADVERSE / COMBAT3_DELAI_LIGNE_MS)
+  };
 }
 
 function raconter(lignes, suite) {
@@ -867,6 +881,7 @@ return {
   lancer: lancer,
   demarrer: demarrer,
   gainXpParAdversaire: gainXpParAdversaire,
+  delais: delais,
 
   // Pour verifier/parcours.js seulement : lire l'etat, fixer le hasard.
   pourTests: {
