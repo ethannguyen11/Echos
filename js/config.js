@@ -1191,28 +1191,28 @@ var COMBAT_MULTI_ADVERSAIRES_LIEU = 1;
    millisecondes. Il ne passe plus par DELAI_JOURNAL, qui reste celui
    de l'ancien ecran (js/combat.js, 900 ms, non modifie).
 
-   COMBAT3_DELAI_LIGNE_MS : entre deux lignes. 1200 ms au lieu de
-   900 : une ligne de combat fait 6 a 10 mots (nom, aptitude, cible,
-   degats, affinite), et un lecteur lit environ 4 mots par seconde
-   sur un ecran de telephone, soit 1,5 a 2,5 s par ligne. A 900 ms,
-   on ne lisait que la moitie des lignes longues. 1200 ms laisse lire
-   l'essentiel, et le toucher fait toujours passer a la suivante
-   (voir DELAI_APPUI) pour qui lit plus vite.
+   COMBAT3_DELAI_LIGNE_MS : entre deux lignes. 1600 ms, valeur choisie
+   par Ethan au curseur sur iPhone le 5 decembre 2026 (au depart 900,
+   puis 1200 propose). Une ligne de combat fait 6 a 10 mots (nom,
+   aptitude, cible, degats, affinite), soit 1,5 a 2,5 s de lecture :
+   1600 ms laisse lire la plupart des lignes sans toucher, et le
+   toucher fait toujours passer a la suivante (voir DELAI_APPUI) pour
+   qui lit plus vite.
 
    COMBAT3_DELAI_ADVERSE : la pause avant chaque action d'un
-   adversaire. Elle s'ajoute au delai de la ligne : 900 ms au lieu
-   de 500 donnent 2,1 s entre la derniere ligne et le coup suivant,
-   le temps de voir qui a joue avant que l'adversaire suivant ne
-   bouge. A 500 ms, trois adversaires s'enchainaient en un eclair.
+   adversaire. Elle s'ajoute au delai de la ligne : 1200 ms (au depart
+   500) donnent 2,8 s entre la derniere ligne et le coup suivant, le
+   temps de voir qui a joue avant que l'adversaire suivant ne bouge.
+   Choisie avec le delai par ligne, le 5 decembre 2026.
 
    Le mode test regle les deux en direct (curseur "Vitesse du
    texte") : le curseur fixe le delai par ligne entre
    COMBAT3_DELAI_LIGNE_MIN et COMBAT3_DELAI_LIGNE_MAX, par pas de
    COMBAT3_DELAI_LIGNE_PAS, et la pause adverse suit dans la meme
-   proportion (900 / 1200 = 0,75). En memoire seulement : au
+   proportion (1200 / 1600 = 0,75). En memoire seulement : au
    rechargement, on repart de ces valeurs. */
-var COMBAT3_DELAI_LIGNE_MS  = 1200;
-var COMBAT3_DELAI_ADVERSE   = 900;
+var COMBAT3_DELAI_LIGNE_MS  = 1600;
+var COMBAT3_DELAI_ADVERSE   = 1200;
 var COMBAT3_DELAI_LIGNE_MIN = 400;
 var COMBAT3_DELAI_LIGNE_MAX = 3000;
 var COMBAT3_DELAI_LIGNE_PAS = 100;
