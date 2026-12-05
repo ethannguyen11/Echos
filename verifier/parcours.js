@@ -2089,8 +2089,8 @@ function lancerParcours() {
   var iDef = h.indexOf(defenses[0]);
   var apres = h.slice(iDef + 1).filter(function (x) { return x.ligne.indexOf(nomChiguo + " A") === 0; })[0];
   verifie("un double appui sur Defendre ne joue qu'une fois", defenses.length === 1, defenses.length);
-  verifie("l'adversaire joue tout seul, apres la pause : DELAI_JOURNAL + COMBAT3_DELAI_ADVERSE",
-          !!apres && apres.quand - defenses[0].quand === X.DELAI_JOURNAL + X.COMBAT3_DELAI_ADVERSE,
+  verifie("l'adversaire joue tout seul, apres la pause : COMBAT3_DELAI_LIGNE_MS + COMBAT3_DELAI_ADVERSE",
+          !!apres && apres.quand - defenses[0].quand === X.COMBAT3_DELAI_LIGNE_MS + X.COMBAT3_DELAI_ADVERSE,
           apres ? (apres.quand - defenses[0].quand) + " ms" : "aucune action adverse");
 
   // Assimiler parmi trois : le taux s'affiche sur chaque carte.

@@ -321,3 +321,73 @@ prochain à arriver.
 
 Le Journal n'écrit jamais rien : l'ouvrir, le fermer, le rouvrir ne
 change pas la sauvegarde (testé automatiquement).
+
+---
+
+## Suite du 5 décembre : rythme du texte en combat (branche `reglages-rythme`)
+
+| Demande | Commit | Contenu |
+|---|---|---|
+| 1 | `3b2d42b` | Texte du combat à plusieurs plus lent, curseur « Vitesse du texte » dans le mode test |
+| 2 | `ad26568` | `QUESTIONS_DESIGN.md` : les 38 questions en attente, sans doublon, avec un conseil pour chacune |
+
+**Ce qui faisait avancer le journal** (`js/ecran3.js`, avant) :
+- une ligne toutes les `DELAI_JOURNAL` = 900 ms, la même valeur que l'ancien
+  écran ;
+- avant chaque action adverse, une pause de `COMBAT3_DELAI_ADVERSE` = 500 ms
+  en plus, soit 1,4 s entre ta dernière ligne et le coup adverse ;
+- un toucher n'importe où, en dehors des boutons, sort la ligne suivante
+  tout de suite. Il est suivi d'un verrou de `DELAI_APPUI` = 250 ms contre
+  le « clic fantôme » (un seul contact du doigt qui produit deux appuis).
+
+**Ce qui change** :
+- `COMBAT3_DELAI_LIGNE_MS` = 1200 et `COMBAT3_DELAI_ADVERSE` = 900. Les
+  raisons sont en commentaire dans `config.js` : une ligne fait 6 à 10 mots,
+  soit 1,5 à 2,5 s de lecture.
+- `js/ecran3.js` ne lit plus `DELAI_JOURNAL`. Il passe par
+  `Ecran3.delais()`, qui prend la valeur de `config.js` ou celle du curseur
+  du mode test, relue à chaque ligne.
+- Le toucher, le verrou et l'exclusion des boutons n'ont pas changé, et des
+  tests le prouvent.
+- **L'ancien écran (`js/combat.js`) est concerné lui aussi** : il affiche
+  une ligne toutes les 900 ms (`DELAI_JOURNAL`). **Je ne l'ai pas modifié.**
+  C'est encore l'écran du vrai jeu tant que `COMBAT_MULTI_ACTIF = false`.
+  Pour le ralentir, une seule ligne suffirait : `DELAI_JOURNAL` dans
+  `config.js`, sans toucher `combat.js` (question 25 de
+  `QUESTIONS_DESIGN.md`).
+- Tests : nouvelle section 10 de `verifier.js` (**32** tests,
+  `verifier/rythme.js`). Mutations : `node verifier/mutations-rythme.js`
+  **35**, aucune survivante. Une survivante en cours de route : l'arrondi de
+  la pause adverse, invisible avec 700 ms (525 tombe juste). Le test passe
+  maintenant par 1101 ms.
+- Contrôles : `node verifier.js` ne montre que les 2 échecs voulus. La copie
+  de livraison affiche « Tout est vert ». Les suites brèches (117), tracé
+  (61) et journal (31) n'ont aucune survivante. `js/combat.js`,
+  `js/combat3.js`, `js/poche.js` et `js/rendu3d.js` n'ont pas changé, et
+  aucune clé de sauvegarde n'a bougé.
+
+### Vérification iPhone : le curseur « Vitesse du texte »
+
+1. Recharge la page (en vidant le cache si besoin). Panneau du mode test :
+   sous « Adversaires », une ligne « Vitesse du texte », la valeur
+   « 1200 ms / ligne · 900 ms adverse », puis un curseur sur toute la
+   largeur.
+2. « Combat à plusieurs : Oui », « Adversaires : 3 », puis « Approcher ».
+   Ne touche rien et lis : chaque ligne reste un peu plus d'une seconde, et
+   chaque adversaire attend environ 2 s avant d'agir.
+3. Pendant que le texte défile, **touche l'écran** en dehors des boutons :
+   la ligne suivante arrive tout de suite. Un seul toucher ne doit jamais
+   sauter deux lignes.
+4. Sors du combat. Mets le curseur tout à gauche : « 400 ms / ligne ·
+   300 ms adverse ». Relance un combat : le texte file presque aussi vite
+   qu'avant le changement.
+5. Mets-le tout à droite : « 3000 ms / ligne · 2250 ms adverse ». Le texte
+   est très lent, mais toucher l'écran accélère toujours.
+6. **En plein combat**, ouvre le panneau et bouge le curseur. La ligne
+   suivante prend le nouveau rythme, sans recommencer le combat.
+7. Cherche la valeur où tu lis chaque ligne **sans avoir besoin de
+   toucher** pour avancer, ni attendre trop longtemps. **Envoie-la-moi** : je
+   la reporterai dans `COMBAT3_DELAI_LIGNE_MS`.
+8. Recharge la page : le curseur revient à 1200, car rien n'est sauvegardé.
+9. « Combat à plusieurs : Non » : l'ancien écran garde son rythme de
+   900 ms. C'est voulu, voir plus haut.
