@@ -55,12 +55,7 @@ var reglages = {
      rechargement. Les jours simules, eux, sont gardes : voir
      joursSimules() plus bas. */
   breches: false,
-  brecheTerrain: 0,
-
-  /* Le delai par ligne du journal du combat a plusieurs, en ms,
-     regle par le curseur "Vitesse du texte". null = les valeurs de
-     config.js (COMBAT3_DELAI_LIGNE_MS). Rien n'est enregistre. */
-  vitesseTexte: null
+  brecheTerrain: 0
 };
 
 var panneauPret = false;
@@ -212,13 +207,6 @@ function preparerPanneau() {
   });
   majInterrupteur();
 
-  var vt = elem("mt-vitesse-texte");
-  vt.min = String(COMBAT3_DELAI_LIGNE_MIN);
-  vt.max = String(COMBAT3_DELAI_LIGNE_MAX);
-  vt.step = String(COMBAT3_DELAI_LIGNE_PAS);
-  vt.addEventListener("input", function () { reglerVitesseTexte(elem("mt-vitesse-texte").value); });
-  reglerVitesseTexte(reglages.vitesseTexte === null ? COMBAT3_DELAI_LIGNE_MS : reglages.vitesseTexte);
-
   preparerBreches();
   preparerBanc();
   preparerTrace();
@@ -240,27 +228,6 @@ function majInterrupteur() {
    eteint : l'interrupteur ne survit pas a MODE_TEST = false. */
 function combatMulti() {
   return actif() && reglages.multi === true;
-}
-
-/* Le curseur "Vitesse du texte" : un delai par ligne borne, arrondi
-   au pas, et son libelle (delai par ligne et pause adverse, telle
-   que js/ecran3.js la calculera). */
-function reglerVitesseTexte(valeur) {
-  var v = Math.round(Number(valeur) / COMBAT3_DELAI_LIGNE_PAS) * COMBAT3_DELAI_LIGNE_PAS;
-  if (!isFinite(v)) v = COMBAT3_DELAI_LIGNE_MS;
-  reglages.vitesseTexte = Math.max(COMBAT3_DELAI_LIGNE_MIN, Math.min(COMBAT3_DELAI_LIGNE_MAX, v));
-  var adverse = Math.round(reglages.vitesseTexte * COMBAT3_DELAI_ADVERSE / COMBAT3_DELAI_LIGNE_MS);
-  elem("mt-vitesse-texte").value = String(reglages.vitesseTexte);
-  elem("mt-vitesse-texte-titre").textContent = txt("c3.vitesse.titre");
-  elem("mt-vitesse-texte-val").textContent =
-    txt("c3.vitesse.valeur", { ligne: reglages.vitesseTexte, adverse: adverse });
-}
-
-/* Le delai par ligne regle par le curseur, lu par Ecran3.delais()
-   a chaque ligne. null hors mode test ou tant que le panneau n'a
-   rien regle : js/ecran3.js prend alors config.js. */
-function vitesseTexte() {
-  return actif() ? reglages.vitesseTexte : null;
 }
 
 // Reecrit les valeurs lues a cote des reglages, puis le bandeau.
@@ -896,8 +863,6 @@ return {
   actif: actif,
   chapitreForce: chapitreForce,
   combatMulti: combatMulti,
-  vitesseTexte: vitesseTexte,
-  reglerVitesseTexte: reglerVitesseTexte,
   donjonDeTest: donjonDeTest,
   preparerPanneau: preparerPanneau,
   joursSimules: joursSimules,

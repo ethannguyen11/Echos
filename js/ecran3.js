@@ -609,18 +609,9 @@ function defilerJournal() {
   etat.minuteur = setTimeout(defilerJournal, delais().ligne);
 }
 
-/* Le rythme du journal : les valeurs de config.js, ou celles du
-   curseur "Vitesse du texte" du mode test (lu a chaque ligne, donc
-   un changement s'applique a la ligne suivante, combat en cours).
-   La pause adverse garde la proportion de config.js. */
+/* Le rythme du journal, relu dans config.js a chaque ligne. */
 function delais() {
-  var ligne = COMBAT3_DELAI_LIGNE_MS;
-  var reglee = typeof ModeTest !== "undefined" && ModeTest.vitesseTexte ? ModeTest.vitesseTexte() : null;
-  if (typeof reglee === "number" && isFinite(reglee) && reglee > 0) ligne = reglee;
-  return {
-    ligne: ligne,
-    adverse: Math.round(ligne * COMBAT3_DELAI_ADVERSE / COMBAT3_DELAI_LIGNE_MS)
-  };
+  return { ligne: COMBAT3_DELAI_LIGNE_MS, adverse: COMBAT3_DELAI_ADVERSE };
 }
 
 function raconter(lignes, suite) {

@@ -1205,17 +1205,10 @@ var COMBAT_MULTI_ADVERSAIRES_LIEU = 1;
    temps de voir qui a joue avant que l'adversaire suivant ne bouge.
    Choisie avec le delai par ligne, le 5 decembre 2026.
 
-   Le mode test regle les deux en direct (curseur "Vitesse du
-   texte") : le curseur fixe le delai par ligne entre
-   COMBAT3_DELAI_LIGNE_MIN et COMBAT3_DELAI_LIGNE_MAX, par pas de
-   COMBAT3_DELAI_LIGNE_PAS, et la pause adverse suit dans la meme
-   proportion (1200 / 1600 = 0,75). En memoire seulement : au
-   rechargement, on repart de ces valeurs. */
+   (Le curseur "Vitesse du texte" du mode test, qui a servi a les
+   trouver, a ete retire une fois les valeurs choisies.) */
 var COMBAT3_DELAI_LIGNE_MS  = 1600;
 var COMBAT3_DELAI_ADVERSE   = 1200;
-var COMBAT3_DELAI_LIGNE_MIN = 400;
-var COMBAT3_DELAI_LIGNE_MAX = 3000;
-var COMBAT3_DELAI_LIGNE_PAS = 100;
 
 
 /* ============================================================
