@@ -98,8 +98,9 @@ function retirer(boite) {
 
 /* Pose le fond d'un type dans la boite, terni par l'etat d'Oubli.
    Rend true si une image a ete demandee. Si elle echoue, elle se
-   retire seule (repli : l'ecran d'avant). */
-function poser(boite, categorie, niveau) {
+   retire seule (repli : l'ecran d'avant), puis siEchec() est appele
+   s'il est donne (l'apercu du mode test le dit en clair). */
+function poser(boite, categorie, niveau, siEchec) {
   if (!boite) return false;
   retirer(boite);
   var src = chemin(categorie);
@@ -110,7 +111,10 @@ function poser(boite, categorie, niveau) {
   img.className = "fond-img";
   img.alt = "";
   img.style.filter = f.css;
-  img.onerror = function () { retirer(boite); };
+  img.onerror = function () {
+    retirer(boite);
+    if (typeof siEchec === "function") siEchec();
+  };
 
   var voile = document.createElement("div");
   voile.className = "fond-brouillard";
