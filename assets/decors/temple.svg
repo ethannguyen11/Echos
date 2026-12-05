@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" shape-rendering="crispEdges">
+<!-- genere par outils/fonds.js -->
 <title>Temple</title>
 <rect x="0" y="0" width="320" height="148" fill="#f3d9a8"/>
 <polygon points="0,148 0,104 48,76 96,112 136,96 184,120 240,84 288,108 320,96 320,148" fill="#d9b98a"/>

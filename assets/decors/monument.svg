@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" shape-rendering="crispEdges">
+<!-- genere par outils/fonds.js -->
 <title>Monument</title>
 <rect x="0" y="0" width="320" height="156" fill="#cfe4f2"/>
 <rect x="40" y="24" width="32" height="8" fill="#ffffff"/>

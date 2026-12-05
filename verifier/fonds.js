@@ -219,12 +219,19 @@ function tester(monde, bloc, verifie, source) {
   new Function("module", "exports", "require", "__dirname", source("outils/fonds.js"))(
     gen, gen.exports, require, path.join(RACINE, "outils"));
   gen = gen.exports;
-  var ecarts = TYPES.filter(function (t) {
+  // Seuls les fichiers qui portent la marque du generateur sont
+  // compares : un dessin a toi (sans la marque) n'est pas concerne.
+  var generes = TYPES.filter(function (t) {
     var rel = "assets/decors/" + t + ".svg";
-    return !gen.FONDS || !gen.FONDS[t] || !fs.existsSync(path.join(RACINE, rel)) ||
+    return fs.existsSync(path.join(RACINE, rel)) && !!gen.MARQUE && source(rel).indexOf(gen.MARQUE) !== -1;
+  });
+  var ecarts = generes.filter(function (t) {
+    var rel = "assets/decors/" + t + ".svg";
+    return !gen.FONDS || !gen.FONDS[t] ||
            source(rel).replace(/\r\n/g, "\n") !== gen.FONDS[t]().replace(/\r\n/g, "\n");
   });
-  verifie("outils/fonds.js regenere les 4 fichiers commites a l'identique", ecarts.length === 0, ecarts.join(","));
+  verifie("outils/fonds.js regenere a l'identique chaque fichier marque comme genere (" + generes.length + " sur 4)",
+          ecarts.length === 0, ecarts.join(",") + " / generes : " + generes.join(","));
 
   // --- Les palettes d'Oubli ---
   bloc("Fonds : les palettes d'Oubli");

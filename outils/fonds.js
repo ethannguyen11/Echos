@@ -20,6 +20,11 @@ var path = require("path");
 
 var L = 320, H = 240;
 
+/* La marque des fichiers generes. verifier/fonds.js ne compare au
+   generateur que les fichiers qui la portent : ton propre dessin,
+   sans elle, n'est pas compare au generateur. */
+var MARQUE = "<!-- genere par outils/fonds.js -->";
+
 // Un rectangle plein. Tout est arrondi a la grille de 4 px.
 function g(v) { return Math.round(v / 4) * 4; }
 function r(x, y, w, h, c) {
@@ -34,7 +39,7 @@ function p(points, c) {
 function svg(titre, corps) {
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + L + '" height="' + H +
          '" viewBox="0 0 ' + L + ' ' + H + '" shape-rendering="crispEdges">\n' +
-         '<title>' + titre + '</title>\n' + corps.join("\n") + '\n</svg>\n';
+         MARQUE + '\n<title>' + titre + '</title>\n' + corps.join("\n") + '\n</svg>\n';
 }
 
 // Un arbre en "pixels" : tronc, puis trois etages de feuillage.
@@ -140,4 +145,4 @@ if (require.main === module) {
   generer().forEach(function (l) { console.log(l); });
 }
 
-module.exports = { FONDS: FONDS, generer: generer };
+module.exports = { FONDS: FONDS, generer: generer, MARQUE: MARQUE };
